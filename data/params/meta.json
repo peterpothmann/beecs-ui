@@ -1,0 +1,117 @@
+{
+    "Groups": {
+        "AgeFirstForaging": "Age at which in-hive workers become foragers (AFF). It adapts daily to stores and colony structure, within Min and Max.",
+        "Foraging": "Decisions of foragers within a foraging round.",
+        "Dance": "Recruitment of resting foragers by dancing foragers.",
+        "Nursing": "Egg laying and brood care by nurse bees.",
+        "Stores": "Thresholds that rate the honey and pollen stores.",
+        "ForagingPeriod": "Hours per day suitable for foraging. Choose the weather above."
+    },
+    "Params": {
+        "RandomSeed.Seed": {"Hidden": true},
+        "Termination.MaxTicks": {"Hidden": true},
+        "Termination.OnExtinction": {"Advanced": true},
+        "ForagingPeriod.Builtin": {"Hidden": true},
+        "ForagingPeriod.RandomYears": {"Doc": "Whether each year uses a random year of the weather data, instead of the years in sequence."},
+
+        "AgeFirstForaging.Base": {"Min": 7, "Max": 50},
+        "AgeFirstForaging.Min": {"Advanced": true},
+        "AgeFirstForaging.Max": {"Advanced": true},
+
+        "Foragers.FlightVelocity": {"Min": 1, "Max": 15},
+        "Foragers.FlightCostPerM": {"Advanced": true},
+        "Foragers.MaxKmPerDay": {"Advanced": true, "Doc": "Maximum distance a forager flies per day. A forager beyond it rests for the rest of the day. The default of 7299 km is far above the 562 km a forager covers in 24 h at 6.5 m/s, so it never limits foraging."},
+        "Foragers.NectarLoad": {"Min": 5, "Max": 100},
+        "Foragers.PollenLoad": {"Advanced": true},
+        "Foragers.SquadronSize": {"Unit": "bees", "Min": 1, "Max": 200, "Doc": "Number of foragers in one squadron. Foragers are simulated in squadrons that act together."},
+
+        "HandlingTime.NectarGathering": {"Min": 60, "Max": 3600},
+        "HandlingTime.PollenGathering": {"Min": 60, "Max": 3600},
+        "HandlingTime.NectarUnloading": {"Advanced": true},
+        "HandlingTime.PollenUnloading": {"Advanced": true},
+
+        "Foraging.ProbBase": {"Unit": "1/round", "Min": 0, "Max": 0.1, "Doc": "Probability per foraging round that a resting forager starts foraging. A shortage raises it to ProbHigh or ProbEmergency. With pollen above 50% of ideal and honey above decent, no forager starts."},
+        "Foraging.ProbHigh": {"Unit": "1/round", "Min": 0, "Max": 0.3, "Doc": "Probability per foraging round that a resting forager starts foraging, if pollen is below 20% of ideal or honey below 50% of decent."},
+        "Foraging.ProbEmergency": {"Unit": "1/round", "Min": 0, "Max": 1, "Doc": "Probability per foraging round that a resting forager starts foraging, if honey is below 20% of decent."},
+        "Foraging.SearchLength": {"Advanced": true},
+        "Foraging.EnergyOnFlower": {"Unit": "-", "Advanced": true},
+        "Foraging.MortalityPerSec": {"Unit": "1/s"},
+        "Foraging.StopProbability": {"Unit": "1/round", "Min": 0, "Max": 1, "Doc": "Probability per foraging round that an active forager stops and rests."},
+        "Foraging.AbandonPollenPerSec": {"Unit": "1/s", "Advanced": true},
+
+        "Dance.Slope": {"Unit": "circuits", "Advanced": true, "Doc": "Dance circuits per unit of energy efficiency of the nectar patch."},
+        "Dance.Intercept": {"Unit": "circuits", "Advanced": true, "Doc": "Dance circuits at zero energy efficiency of the nectar patch."},
+        "Dance.MaxCircuits": {"Unit": "circuits"},
+        "Dance.FindProbability": {"Unit": "-", "Min": 0, "Max": 1},
+        "Dance.PollenDanceFollowers": {"Unit": "bees"},
+        "Dance.MaxProportionPollenForagers": {"Unit": "-", "Min": 0, "Max": 1},
+
+        "WorkerDevelopment.EggTime": {"Advanced": true},
+        "WorkerDevelopment.LarvaeTime": {"Advanced": true},
+        "WorkerDevelopment.PupaeTime": {"Advanced": true},
+        "WorkerDevelopment.MaxLifespan": {"Advanced": true},
+        "DroneDevelopment.EggTime": {"Advanced": true},
+        "DroneDevelopment.LarvaeTime": {"Advanced": true},
+        "DroneDevelopment.PupaeTime": {"Advanced": true},
+        "DroneDevelopment.MaxLifespan": {"Advanced": true},
+
+        "WorkerMortality.Eggs": {"Unit": "1/d"},
+        "WorkerMortality.Larvae": {"Unit": "1/d"},
+        "WorkerMortality.Pupae": {"Unit": "1/d"},
+        "WorkerMortality.InHive": {"Unit": "1/d"},
+        "WorkerMortality.MaxMilage": {"Doc": "Lifetime flight distance after which a forager dies."},
+        "DroneMortality.Eggs": {"Unit": "1/d", "Advanced": true},
+        "DroneMortality.Larvae": {"Unit": "1/d", "Advanced": true},
+        "DroneMortality.Pupae": {"Unit": "1/d", "Advanced": true},
+        "DroneMortality.InHive": {"Unit": "1/d", "Advanced": true},
+
+        "EnergyContent.Honey": {"Advanced": true},
+        "EnergyContent.Sucrose": {"Advanced": true},
+
+        "HoneyNeeds.WorkerResting": {"Advanced": true},
+        "HoneyNeeds.WorkerNurse": {"Advanced": true},
+        "HoneyNeeds.WorkerLarvaTotal": {"Advanced": true},
+        "HoneyNeeds.DroneLarva": {"Advanced": true},
+        "HoneyNeeds.Drone": {"Advanced": true, "Doc": "Daily honey needs of adult drones."},
+        "PollenNeeds.WorkerLarvaTotal": {"Advanced": true},
+        "PollenNeeds.DroneLarva": {"Advanced": true},
+        "PollenNeeds.Worker": {"Advanced": true},
+        "PollenNeeds.Drone": {"Advanced": true},
+
+        "Nursing.MaxBroodNurseRatio": {"Unit": "brood/nurse", "Min": 1, "Max": 6},
+        "Nursing.ForagerNursingContribution": {"Unit": "-", "Min": 0, "Max": 1},
+        "Nursing.MaxEggsPerDay": {"Unit": "eggs/d", "Min": 0, "Max": 3000},
+        "Nursing.DroneEggsProportion": {"Unit": "-", "Min": 0, "Max": 0.2},
+        "Nursing.MaxBroodCells": {"Unit": "cells", "Advanced": true},
+        "Nursing.DroneEggLayingSeasonStart": {"Unit": "day of year", "Advanced": true, "Doc": "First day of the year (0 to 364) of the drone egg laying season."},
+        "Nursing.DroneEggLayingSeasonEnd": {"Unit": "day of year", "Advanced": true, "Doc": "Last day of the year (0 to 364) of the drone egg laying season."},
+
+        "Stores.IdealPollenStoreDays": {"Advanced": true},
+        "Stores.MinIdealPollenStore": {"Advanced": true},
+        "Stores.MaxHoneyStoreKg": {"Min": 5, "Max": 100},
+        "Stores.DecentHoneyPerWorker": {"Min": 0.5, "Max": 5},
+        "Stores.ProteinStoreNurse": {"Advanced": true},
+
+        "InitialPopulation.Count": {"Unit": "bees", "Min": 1000, "Max": 50000, "Doc": "Number of initial foragers. The colony starts without brood and in-hive bees."},
+        "InitialPopulation.MinAge": {"Advanced": true},
+        "InitialPopulation.MaxAge": {"Advanced": true},
+        "InitialPopulation.MinMilage": {"Advanced": true},
+        "InitialPopulation.MaxMilage": {"Advanced": true},
+
+        "InitialStores.Honey": {"Min": 0, "Max": 50},
+        "InitialStores.Pollen": {"Min": 0, "Max": 1000}
+    },
+    "Weather": [
+        {"Name": "Berlin 2000", "Files": ["foraging-period/berlin2000.txt"]},
+        {"Name": "Berlin 2001", "Files": ["foraging-period/berlin2001.txt"]},
+        {"Name": "Berlin 2002", "Files": ["foraging-period/berlin2002.txt"]},
+        {"Name": "Berlin 2003", "Files": ["foraging-period/berlin2003.txt"]},
+        {"Name": "Berlin 2004", "Files": ["foraging-period/berlin2004.txt"]},
+        {"Name": "Berlin 2005", "Files": ["foraging-period/berlin2005.txt"]},
+        {"Name": "Berlin 2006", "Files": ["foraging-period/berlin2006.txt"]},
+        {"Name": "Berlin 2000-2006", "Files": [
+            "foraging-period/berlin2000.txt", "foraging-period/berlin2001.txt", "foraging-period/berlin2002.txt",
+            "foraging-period/berlin2003.txt", "foraging-period/berlin2004.txt", "foraging-period/berlin2005.txt",
+            "foraging-period/berlin2006.txt"]}
+    ]
+}

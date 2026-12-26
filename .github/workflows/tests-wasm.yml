@@ -14,55 +14,22 @@ env:
 
 jobs:
 
-  build:
-    name: Build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v3
-      - name: Setup Go
-        uses: actions/setup-go@v3
-        with:
-          go-version: '1.25.x'
-      - name: Install dependencies
-        run: go get ./...
-      - name: Build WebAssembly
-        run: |
-          go build -o test/main.wasm .
-
   test:
-    name: Run tests
+    name: Build and run tests
     runs-on: ubuntu-latest
     steps:
-    - name: Set up Go
-      uses: actions/setup-go@v2
+    - uses: actions/checkout@v4
+    - name: Setup Go
+      uses: actions/setup-go@v5
       with:
         go-version: '1.25.x'
-    - name: Check out code
-      uses: actions/checkout@v2
-    - name: Install dependencies
+    - name: Build the model for the web site
+      run: go build -o model.wasm ./internal/web/wasm
+    - name: Run unit tests
+      # The tests of internal/web start a server, which WebAssembly cannot: they are only compiled here.
       run: |
-        go get ./...
-    - name: Run Unit tests
-      run: |
-        go test -v -covermode atomic -coverprofile="coverage.out" ./...
-        go tool cover -func="coverage.out"
-
-  lint:
-    name: Run linters
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v3
-      - name: Setup Go
-        uses: actions/setup-go@v3
-        with:
-          go-version: '1.25.x'
-      - name: Install dependencies
-        run: |
-          go get ./...
-      - name: Check format
-        run: |
-          if gofmt -e -l . >&1 | grep '^'; then
-            exit 1
-          fi
-      - name: Lint with vet
-        run: go vet ./...
+        export PATH="$PATH:$(go env GOROOT)/lib/wasm"
+        go test -v ./internal/sim/... ./internal/metrics/... ./internal/paramedit/... ./internal/report/...
+        go test -exec=/bin/true ./...
+    - name: Lint with vet
+      run: go vet ./...

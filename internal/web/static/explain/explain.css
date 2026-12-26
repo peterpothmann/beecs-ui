@@ -1,0 +1,162 @@
+/* The page "How beecs works", on top of the style of the run page. */
+
+:root {
+  --sky: light-dark(#e4f0f7, #1c2530);
+  --soil: light-dark(#b89f82, #4a392a);
+  --chamber: light-dark(#f8eddb, #2b241c);
+  --stem: light-dark(#6f9a3c, #5f8634);
+  --wax: light-dark(#c8913f, #d09a4a);
+  --wood: light-dark(#a8773f, #8a6232);
+  --head: light-dark(#22262e, #a39a8a);
+  --wing: light-dark(#a9bccd, #c9d3e0);
+  --queen: light-dark(#c93c7c, #e24d8b);
+}
+
+body {
+  grid-template-columns: minmax(0, 1fr) 420px;
+}
+
+#days {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#day {
+  min-width: 9.5em;
+  font-weight: 700;
+  text-align: center;
+}
+
+#stage {
+  position: relative;
+  background: var(--surface);
+}
+
+#scene {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+#panel {
+  flex: 1;
+  padding: 14px 16px 24px;
+  overflow: auto;
+}
+
+#step p {
+  margin: 0;
+}
+
+#panel h2 {
+  margin: 2px 0 8px;
+  font-size: 30px;
+}
+
+#step .text {
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+#lines h3 {
+  margin: 18px 0 6px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+#lines ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 16px;
+}
+
+#lines li {
+  margin: 3px 0;
+}
+
+#change table {
+  margin-top: 16px;
+  font-size: 15px;
+}
+
+#change td.moved {
+  font-weight: 700;
+}
+
+#change .up {
+  color: var(--ok);
+}
+
+#change .down {
+  color: var(--error);
+}
+
+#system {
+  margin-top: 22px;
+  font-size: 14px;
+}
+
+#next,
+#previous {
+  min-height: 44px;
+}
+
+#speed {
+  min-width: 3.4em;
+}
+
+#timeline {
+  height: 64px;
+  cursor: pointer;
+}
+
+#timeline rect {
+  fill: rgb(255 255 255 / 9%);
+}
+
+#timeline .sub rect:first-child {
+  fill: rgb(255 255 255 / 5%);
+}
+
+#timeline .setup {
+  opacity: 0.45;
+}
+
+#timeline rect.done {
+  fill: rgb(255 222 23 / 22%);
+}
+
+#timeline .active rect:first-child {
+  stroke: var(--yellow);
+  stroke-width: 2;
+}
+
+#timeline .active text {
+  fill: #ffffff;
+  font-weight: 600;
+}
+
+#timeline .count {
+  font: 600 14px "Oswald", "Arial Narrow", sans-serif;
+}
+
+@media (min-width: 861px) and (max-width: 1250px) {
+  body {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+}
+
+@media (max-width: 860px) {
+  header p {
+    display: none;
+  }
+
+  #stage {
+    height: 60vh;
+  }
+
+  .controls {
+    flex-wrap: wrap;
+  }
+}

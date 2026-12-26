@@ -1,5 +1,9 @@
 name: Publish
 
+# Builds the web site on GitHub Pages: the page of internal/web/static, with the page "How beecs works" under explain/.
+# In place of the program, the model runs in the web browser: internal/web/wasm, built as model.wasm, with its run.js
+# in place of the run.js of the page (internal/web/wasm/main.go).
+
 on:
   push:
     branches:
@@ -8,12 +12,8 @@ on:
     branches:
     - main
 
-permissions: 
+permissions:
   contents: write
-
-env:
-  GOOS: js
-  GOARCH: wasm
 
 jobs:
 
@@ -21,23 +21,26 @@ jobs:
     name: GitHub Pages
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - name: Setup Go
-        uses: actions/setup-go@v3
+        uses: actions/setup-go@v5
         with:
           go-version: '1.25.x'
-      - name: Install dependencies
-        run: go get ./...
 
-      - name: Build WebAssembly
+      - name: Build the site
         run: |
-          go build -ldflags="-s -w" -tags tiny -o docs/html/main.wasm .
+          mkdir site
+          cp -r internal/web/static/. site/
+          cp internal/web/wasm/run.js internal/web/wasm/worker.js "$(go env GOROOT)/lib/wasm/wasm_exec.js" site/
+          CGO_ENABLED=0 GOOS=js GOARCH=wasm go build -ldflags="-s -w" -o site/model.wasm ./internal/web/wasm
+          test -f site/index.html -a -f site/explain/index.html -a -f site/wasm_exec.js
+          du -h site/model.wasm
 
       - name: Deploy to GitHub Pages
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         uses: crazy-max/ghaction-github-pages@v4
         with:
           target_branch: gh-pages
-          build_dir: docs/html
+          build_dir: site
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

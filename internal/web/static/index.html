@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>beecs-ui</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="beecs.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>beecs</h1>
+    <p id="title"></p>
+    <a id="explain" class="button" href="explain/" target="_blank" title="Opens a new tab with the shown day of the shown run" hidden>How the model works</a>
+    <a class="button" href="https://peterpothmann.github.io/go-beehave-page/">All BEEHAVE models in Go</a>
+    <button id="end" type="button" title="Stops beecs-ui. Closing the page does the same." hidden>End</button>
+    <p id="message" role="alert" hidden></p>
+  </header>
+
+  <main id="stage" aria-label="Landscape">
+    <canvas id="map" role="img" aria-label="The hive and the flower patches"></canvas>
+    <div class="tools">
+      <button id="zoomIn" type="button" aria-label="Zoom in">+</button>
+      <button id="zoomOut" type="button" aria-label="Zoom out">−</button>
+      <button id="fit" type="button">Fit</button>
+    </div>
+    <details id="key" class="legend" open>
+      <summary>Landscape</summary>
+      <ul>
+        <li><i class="hive"></i>hive</li>
+        <li><i class="half nectar"></i>nectar left on a patch</li>
+        <li><i class="half pollen"></i>pollen left on a patch</li>
+        <li><i class="line" style="background:var(--nectar)"></i>nectar visits of the day</li>
+        <li><i class="line" style="background:var(--pollen)"></i>pollen visits of the day</li>
+        <li><i class="dance">12</i>dance circuits</li>
+      </ul>
+    </details>
+    <section id="foraging" class="legend" aria-label="Foraging of the day"></section>
+  </main>
+
+  <aside aria-label="Numbers of the day">
+    <div id="tabs" role="tablist">
+      <button id="colony" type="button" role="tab" aria-controls="panel">Colony</button>
+      <button id="hive" type="button" role="tab" aria-controls="panel">Hive</button>
+      <button id="patches" type="button" role="tab" aria-controls="panel">Patches</button>
+      <button id="parameters" type="button" role="tab" aria-controls="panel">Parameters</button>
+    </div>
+    <div id="back" hidden><button type="button">← All patches</button></div>
+    <div id="panel" role="tabpanel" tabindex="-1"></div>
+    <div id="params" role="tabpanel" tabindex="-1" hidden></div>
+  </aside>
+
+  <footer>
+    <div class="controls">
+      <button id="play" type="button" title="Space">Play</button>
+      <button id="previous" type="button" aria-label="One day back" title="←, held down: run back">◀</button>
+      <button id="next" type="button" aria-label="One day forward" title="→, held down: run">▶</button>
+      <button id="slower" type="button" aria-label="Slower" title="↓">−</button>
+      <span id="speed"></span>
+      <button id="faster" type="button" aria-label="Faster" title="↑">+</button>
+    </div>
+    <div class="time">
+      <p><strong id="when"></strong> <span id="hint"></span></p>
+      <svg id="timeline" role="slider" tabindex="0" aria-label="Day of the run"></svg>
+    </div>
+  </footer>
+
+  <div id="tip" hidden></div>
+  <div id="drop" hidden><p>Drop a parameter file (.json) to load it</p></div>
+</body>
+</html>

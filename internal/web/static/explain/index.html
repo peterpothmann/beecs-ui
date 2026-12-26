@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How beecs works</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../beecs.css">
+  <link rel="stylesheet" href="explain.css">
+  <script type="module" src="explain.js"></script>
+</head>
+<body>
+  <header>
+    <h1>How beecs works</h1>
+    <div id="days" role="group" aria-label="Day">
+      <button id="dayBack" type="button" aria-label="Day before" title="Page up">◀</button>
+      <span id="day"></span>
+      <button id="dayNext" type="button" aria-label="Next day" title="Page down">▶</button>
+    </div>
+    <p>The processes of one day, in the order of the model, with the numbers of this day of the run.</p>
+    <a class="button" href="https://peterpothmann.github.io/go-beehave-page/">All BEEHAVE models in Go</a>
+    <p id="message" role="alert" hidden></p>
+  </header>
+
+  <main id="stage">
+    <canvas id="scene" role="img" aria-label="The hive, its bees and stores, and the flower patches"></canvas>
+  </main>
+
+  <aside aria-label="Explanation">
+    <div id="panel" tabindex="-1">
+      <div id="step"></div>
+      <p id="system" class="soft"></p>
+      <div id="lines"></div>
+      <div id="change"></div>
+    </div>
+  </aside>
+
+  <footer>
+    <div class="controls">
+      <button id="previous" type="button" title="←">Back</button>
+      <button id="play" type="button" title="Space">Play</button>
+      <button id="next" type="button" title="→">Next</button>
+      <button id="slower" type="button" aria-label="Slower" title="↓">−</button>
+      <span id="speed"></span>
+      <button id="faster" type="button" aria-label="Faster" title="↑">+</button>
+    </div>
+    <div class="time">
+      <p><strong id="when"></strong></p>
+      <svg id="timeline" role="slider" tabindex="0" aria-label="Steps"></svg>
+    </div>
+  </footer>
+</body>
+</html>

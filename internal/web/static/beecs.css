@@ -1,0 +1,481 @@
+/* The page of beecs-ui, on top of the style of the GO-BumbleBEEHAVE pages (style.css). */
+
+:root {
+  /* stages of the bees */
+  --egg: light-dark(#e9b949, #f0c75a);
+  --larva: light-dark(#f47230, #e76624);
+  --pupa: light-dark(#a8662f, #c98745);
+  --inhive: light-dark(#00a888, #00b894);
+  --forager: light-dark(#6a4ce2, #9887ef);
+  --drone: light-dark(#5c6370, #a7aebb);
+  --yellow-ink: light-dark(#b58f00, #ffde17);
+  --ok: light-dark(#00795f, #2fd3b2);
+  --warn: light-dark(#b86e00, #ffb547);
+}
+
+body {
+  grid-template-columns: minmax(0, 1fr) 430px;
+}
+
+header p b {
+  font-weight: 700;
+}
+
+/* a message lies over the page and does not move it */
+
+header {
+  position: relative;
+}
+
+header #message {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 14px);
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  transform: translateX(-50%);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 35%);
+}
+
+/* map */
+
+#key {
+  top: 12px;
+}
+
+#key ul {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#key li,
+.legend-row span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+}
+
+.legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin: 2px 0 0;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.hive,
+.half,
+.dance {
+  display: inline-block;
+  flex: none;
+}
+
+.hive {
+  width: 14px;
+  height: 14px;
+  background: var(--yellow);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+.half {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+}
+
+.half.nectar {
+  background: linear-gradient(90deg, var(--nectar) 50%, var(--surface) 50%);
+}
+
+.half.pollen {
+  background: linear-gradient(90deg, var(--surface) 50%, var(--pollen) 50%);
+}
+
+.dance {
+  min-width: 22px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--cuckoo);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+
+#foraging {
+  bottom: 12px;
+  max-width: calc(100% - 200px);
+}
+
+#foraging h2 {
+  margin-bottom: 4px;
+  font-size: 16px;
+}
+
+#foraging p {
+  margin: 2px 0;
+}
+
+#foraging svg {
+  display: block;
+  margin-top: 6px;
+}
+
+#foraging .axis {
+  stroke: var(--rule);
+}
+
+.hours {
+  position: relative;
+  width: 220px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--tint);
+}
+
+.hours i {
+  position: absolute;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--yellow);
+}
+
+/* panel */
+
+#tabs button {
+  padding: 4px 6px;
+}
+
+#params {
+  flex: 1;
+  padding: 0 16px 24px;
+  overflow: auto;
+}
+
+.flow .stage {
+  padding: 8px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+
+.flow .stage p {
+  margin: 0 0 6px;
+}
+
+.flow .stage .loss {
+  margin: 6px 0 0;
+  overflow: hidden;
+  color: var(--error);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.flow .stage .loss.none {
+  color: var(--soft);
+}
+
+.flow .arrow {
+  position: relative;
+  margin: 0;
+  padding: 6px 0 6px 28px;
+  color: var(--soft);
+  font-size: 15px;
+}
+
+.flow .arrow::before {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 14px;
+  width: 2px;
+  background: var(--rule);
+  content: "";
+}
+
+.flow .arrow::after {
+  position: absolute;
+  bottom: 0;
+  left: 10px;
+  border: 5px solid transparent;
+  border-top-color: var(--rule);
+  content: "";
+}
+
+.flow .arrow b {
+  color: var(--ink);
+}
+
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+
+.limits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+
+.limits li {
+  position: relative;
+  min-height: calc(2lh + 11px); /* the texts have one or two lines, depending on the day */
+  padding: 5px 0 5px 18px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.limits li i {
+  position: absolute;
+  top: 11px;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+
+.limits .warn i {
+  background: var(--warn);
+}
+
+.limits .bad i {
+  background: var(--error);
+}
+
+.ages {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ages .grid {
+  stroke: var(--rule);
+}
+
+table.patches {
+  table-layout: fixed; /* the columns stay in place when the numbers grow */
+}
+
+table.patches th:first-child {
+  width: 17%;
+}
+
+table.patches th:last-child {
+  width: 20%;
+}
+
+table.patches td {
+  vertical-align: top;
+}
+
+table.patches td small {
+  display: block;
+  color: var(--soft);
+  font-size: 13px;
+}
+
+table.patches .bar {
+  margin-top: 6px;
+}
+
+table.facts th {
+  width: 44%;
+  color: var(--soft);
+  font-weight: 400;
+}
+
+table.both {
+  table-layout: fixed;
+}
+
+table.both th {
+  width: 32%;
+}
+
+table.both thead th {
+  width: auto;
+  text-align: left;
+}
+
+/* charts: names and values in two columns, which stay in place when the numbers grow */
+
+.chart .values {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.chart .values span {
+  white-space: nowrap;
+}
+
+/* parameters */
+
+#params .actions {
+  display: flex;
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  align-items: center;
+  gap: 8px;
+  margin: 0 -16px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--surface);
+}
+
+button.primary {
+  border-color: var(--yellow);
+  background: var(--yellow);
+  color: #16181d;
+  font-weight: 700;
+}
+
+button.primary:hover {
+  background: color-mix(in srgb, var(--yellow) 80%, #ffffff);
+}
+
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin: 14px 0 6px;
+}
+
+.settings label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.settings .check {
+  flex-basis: 100%;
+}
+
+.settings p {
+  margin: 0;
+}
+
+.settings .files {
+  display: flex;
+  gap: 6px;
+}
+
+input,
+select {
+  min-height: 32px;
+  padding: 2px 6px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+
+input[type="number"] {
+  width: 7.5em;
+  text-align: right;
+}
+
+input[type="checkbox"] {
+  width: 18px;
+  min-height: 18px;
+  accent-color: var(--slate);
+}
+
+details.group {
+  margin-top: 10px;
+  border-top: 1px solid var(--rule);
+}
+
+details.group summary {
+  padding: 10px 0 4px;
+  font: 600 17px/1.3 "Oswald", "Arial Narrow", sans-serif;
+  cursor: pointer;
+}
+
+details.group > p {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.param {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 6px;
+  padding: 4px 6px;
+  border-radius: 4px;
+}
+
+.param label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 3.6em;
+  align-items: center;
+  gap: 6px;
+}
+
+.param label span {
+  overflow-wrap: break-word;
+}
+
+.param .undo {
+  min-height: 28px;
+  padding: 0 8px;
+  visibility: hidden;
+}
+
+.param.changed {
+  background: color-mix(in srgb, var(--yellow) 28%, transparent);
+}
+
+.param.changed .undo {
+  visibility: visible;
+}
+
+.param .doc {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--soft);
+  font-size: 13px;
+}
+
+#drop {
+  display: grid;
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  place-items: center;
+  background: rgb(43 50 64 / 70%);
+  color: #ffffff;
+  font: 600 28px "Oswald", "Arial Narrow", sans-serif;
+  pointer-events: none;
+}
+
+@media (min-width: 861px) and (max-width: 1250px) {
+  body {
+    grid-template-columns: minmax(0, 1fr) 380px;
+  }
+}
+
+@media (max-width: 860px) {
+  #foraging {
+    display: none;
+  }
+}
+
+.row span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

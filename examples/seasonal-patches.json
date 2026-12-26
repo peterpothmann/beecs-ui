@@ -1,0 +1,20 @@
+{
+    "Parameters": {
+        "ForagingPeriod": {
+            "Files": [
+                "foraging-period/berlin2000.txt", "foraging-period/berlin2001.txt", "foraging-period/berlin2002.txt",
+                "foraging-period/berlin2003.txt", "foraging-period/berlin2004.txt", "foraging-period/berlin2005.txt",
+                "foraging-period/berlin2006.txt"
+            ],
+            "Builtin": true
+        },
+        "InitialPatches": {
+            "Patches": [
+                {"DistToColony": 400, "SeasonalPatch": {"SeasonShift": 0, "MaxNectar": 20, "MaxPollen": 1, "NectarConcentration": 1.5, "DetectionProbability": 0.2}},
+                {"DistToColony": 900, "SeasonalPatch": {"SeasonShift": 30, "MaxNectar": 20, "MaxPollen": 1, "NectarConcentration": 1.5, "DetectionProbability": 0.2}},
+                {"DistToColony": 1600, "SeasonalPatch": {"SeasonShift": 60, "MaxNectar": 20, "MaxPollen": 1, "NectarConcentration": 1.5, "DetectionProbability": 0.2}},
+                {"DistToColony": 2500, "SeasonalPatch": {"SeasonShift": 90, "MaxNectar": 20, "MaxPollen": 1, "NectarConcentration": 1.5, "DetectionProbability": 0.2}}
+            ]
+        }
+    }
+}
