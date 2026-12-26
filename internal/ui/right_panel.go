@@ -9,7 +9,6 @@ func (ui *UI) createRightPanel(layout *config.Layout) *widget.Container {
 	scroll, content := ui.scrollPanel(0)
 
 	root := widget.NewContainer(
-		//gridLayout([]bool{true}, []bool{false}, 4, 0),
 		rowLayout(widget.DirectionVertical, 4, 0),
 		widget.ContainerOpts.WidgetOpts(
 			widget.WidgetOpts.LayoutData(widget.RowLayoutData{

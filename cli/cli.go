@@ -5,7 +5,6 @@ import (
 	"os"
 
 	game "github.com/peterpothmann/beecs-ui/internal"
-	"github.com/mlange-42/beecs/params"
 	"github.com/spf13/cobra"
 )
 
@@ -20,8 +19,7 @@ func Run() {
 
 // rootCommand sets up the CLI
 func rootCommand() *cobra.Command {
-	var paramFile string
-	var layout string
+	o := game.Options{}
 
 	root := cobra.Command{
 		Use:           "beecs-ui",
@@ -29,31 +27,17 @@ func rootCommand() *cobra.Command {
 		Long:          `beecs-ui provides a graphical user interface for the beecs model.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
-		PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
-			return nil
-		},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			p := params.CustomParams{
-				Parameters: params.Default(),
-			}
-			if paramFile != "" {
-				err := p.FromJSONFile(paramFile)
-				if err != nil {
-					return err
-				}
-			}
-
-			game.Run(layout, paramFile, 4)
-
-			return nil
+			return game.Run(o)
 		},
 	}
 
-	root.Flags().StringVarP(&paramFile, "parameters", "p", "",
-		"Parameter file")
-
-	root.Flags().StringVarP(&layout, "layout", "l", "default",
-		"Layout or layout file")
+	root.Flags().StringVarP(&o.ParamsFile, "parameters", "p", "", "Parameter file")
+	root.Flags().StringVarP(&o.Layout, "layout", "l", "default", "Layout or layout file")
+	root.Flags().IntVar(&o.Seed, "seed", 0, "Random seed, 0 draws one")
+	root.Flags().IntVar(&o.Speed, "speed", 4, "Speed index, 0 is the slowest")
+	root.Flags().StringVar(&o.Screenshot, "screenshot", "", "Save a screenshot to this PNG file and exit")
+	root.Flags().IntVar(&o.ShotDays, "shotdays", 0, "Days to simulate before the screenshot")
 
 	root.Flags().SortFlags = false
 

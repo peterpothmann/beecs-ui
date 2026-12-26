@@ -5,10 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/fs"
-	"reflect"
 
 	"github.com/peterpothmann/beecs-ui/internal/plot"
-	"github.com/peterpothmann/beecs-ui/registry"
 )
 
 func FromFile(f fs.FS, path string, templatesFS fs.FS, paramTemplates string, panelTemplates string) (*Layout, error) {
@@ -22,11 +20,9 @@ func FromFile(f fs.FS, path string, templatesFS fs.FS, paramTemplates string, pa
 		return nil, err
 	}
 
-	decoder := json.NewDecoder(bytes.NewReader(content))
-	decoder.DisallowUnknownFields()
 	layoutJs := layoutJs{}
-	if err := decoder.Decode(&layoutJs); err != nil {
-		return nil, err
+	if err := decodeStrict(content, &layoutJs); err != nil {
+		return nil, fmt.Errorf("layout %s: %w", path, err)
 	}
 
 	layout := &Layout{
@@ -60,22 +56,28 @@ func FromFile(f fs.FS, path string, templatesFS fs.FS, paramTemplates string, pa
 				panel = replace
 			}
 
-			drawer, err := decodeDrawer(panel.Drawer, panel.DrawerConfig)
+			drawer, err := plot.Decode(panel.Drawer, panel.Config.Bytes)
 			if err != nil {
 				return nil, err
 			}
-			observer, err := decodeObserver(panel.Observer, panel.ObserverConfig)
-			if err != nil {
-				return nil, err
+			interval := panel.DrawInterval
+			if interval <= 0 {
+				interval = DefaultDrawInterval
 			}
 			layout.Rows[i].Panels = append(layout.Rows[i].Panels, LayoutPanel{
-				Drawer:   drawer,
-				Observer: observer,
+				Drawer:       drawer,
+				DrawInterval: interval,
 			})
 		}
 	}
 
 	return layout, nil
+}
+
+func decodeStrict(content []byte, v any) error {
+	decoder := json.NewDecoder(bytes.NewReader(content))
+	decoder.DisallowUnknownFields()
+	return decoder.Decode(v)
 }
 
 func readTemplates(f fs.FS, paramTemplates string, panelTemplates string) (map[string]Parameter, map[string]layoutPanelJs, error) {
@@ -90,63 +92,17 @@ func readTemplates(f fs.FS, paramTemplates string, panelTemplates string) (map[s
 	if err != nil {
 		return nil, nil, err
 	}
-	decoder := json.NewDecoder(bytes.NewReader(content))
-	decoder.DisallowUnknownFields()
-	if err := decoder.Decode(&pars); err != nil {
-		return nil, nil, err
+	if err := decodeStrict(content, &pars); err != nil {
+		return nil, nil, fmt.Errorf("parameter templates: %w", err)
 	}
 
 	content, err = fs.ReadFile(f, panelTemplates)
 	if err != nil {
 		return nil, nil, err
 	}
-	decoder = json.NewDecoder(bytes.NewReader(content))
-	decoder.DisallowUnknownFields()
-	if err := decoder.Decode(&panels); err != nil {
-		return nil, nil, err
+	if err := decodeStrict(content, &panels); err != nil {
+		return nil, nil, fmt.Errorf("panel templates: %w", err)
 	}
 
 	return pars, panels, nil
-}
-
-func decodeObserver(name string, config entry) (any, error) {
-	tp, ok := registry.GetObserver(name)
-	if !ok {
-		return nil, fmt.Errorf("observer type '%s' is not registered", name)
-	}
-	observerVal := reflect.New(tp).Interface()
-	if len(config.Bytes) == 0 {
-		config.Bytes = []byte("{}")
-	}
-
-	decoder := json.NewDecoder(bytes.NewReader(config.Bytes))
-	decoder.DisallowUnknownFields()
-	if err := decoder.Decode(&observerVal); err != nil {
-		return nil, err
-	}
-	return observerVal, nil
-}
-
-func decodeDrawer(name string, config entry) (plot.Drawer, error) {
-	tp, ok := registry.GetDrawer(name)
-	if !ok {
-		return nil, fmt.Errorf("drawer type '%s' is not registered", name)
-	}
-	drawerVal := reflect.New(tp).Interface()
-	if len(config.Bytes) == 0 {
-		config.Bytes = []byte("{}")
-	}
-
-	decoder := json.NewDecoder(bytes.NewReader(config.Bytes))
-	decoder.DisallowUnknownFields()
-	if err := decoder.Decode(&drawerVal); err != nil {
-		return nil, err
-	}
-
-	drawerCast, ok := drawerVal.(plot.Drawer)
-	if !ok {
-		return nil, fmt.Errorf("type '%s' is not a plot.Drawer", tp.String())
-	}
-
-	return drawerCast, nil
 }

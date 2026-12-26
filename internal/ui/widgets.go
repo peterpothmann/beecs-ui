@@ -10,7 +10,7 @@ import (
 	"github.com/ebitenui/ebitenui/widget"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/peterpothmann/beecs-ui/internal/config"
-	"github.com/mlange-42/beecs/model"
+	"github.com/peterpothmann/beecs-ui/internal/paramedit"
 	"gonum.org/v1/plot/vg"
 	"gonum.org/v1/plot/vg/vgimg"
 )
@@ -101,144 +101,103 @@ func (ui *UI) slider(min, max, value int, width int, stretchRow bool, handler fu
 	return slider
 }
 
+// paramValue returns the pending value of a parameter. Layout errors are fatal at startup.
+func (ui *UI) paramValue(parameter string) any {
+	v, err := paramedit.Get(&ui.pending.Parameters, parameter)
+	if err != nil {
+		log.Fatal(err)
+	}
+	return v
+}
+
+// setParam sets a pending value, applied by the next restart.
+func (ui *UI) setParam(parameter string, value any) {
+	if err := paramedit.Set(&ui.pending.Parameters, parameter, value); err != nil {
+		ui.message = err.Error()
+	}
+}
+
+// changedMark returns "*" if the pending value differs from the running model.
+func (ui *UI) changedMark(parameter string) string {
+	running, err := paramedit.Get(&ui.session.Runs()[0].Params.Parameters, parameter)
+	if err != nil || running == ui.paramValue(parameter) {
+		return ""
+	}
+	return " *"
+}
+
 func (ui *UI) parameterSliderF(parameter string, units string, conf *config.SliderFloat) *widget.Container {
-	root := widget.NewContainer(
-		widget.ContainerOpts.BackgroundImage(ui.sprites.Background),
-		rowLayout(widget.DirectionVertical, 4, 4),
-		widget.ContainerOpts.WidgetOpts(
-			widget.WidgetOpts.LayoutData(widget.RowLayoutData{
-				Stretch: true,
-			}),
-			widget.WidgetOpts.MinSize(200, 10),
-		),
-	)
-	labels := widget.NewContainer(
-		gridLayout([]bool{true, false}, []bool{true}, 4, 0),
-		widget.ContainerOpts.WidgetOpts(
-			widget.WidgetOpts.LayoutData(widget.RowLayoutData{
-				Stretch: true,
-			}),
-			widget.WidgetOpts.MinSize(200, 10),
-		),
-	)
-	sliders := widget.NewContainer(
-		rowLayout(widget.DirectionVertical, 0, 4),
-		widget.ContainerOpts.WidgetOpts(
-			widget.WidgetOpts.LayoutData(widget.RowLayoutData{
-				Stretch: true,
-			}),
-			widget.WidgetOpts.MinSize(200, 12),
-		),
-	)
+	root, labels, sliders := ui.parameterContainers()
 
 	label := ui.label(strings.Replace(parameter, "params.", "", 1), widget.TextPositionStart)
 	valueLabel := ui.label("100", widget.TextPositionEnd)
 
-	v, err := model.GetParameter(ui.world, parameter)
-	if err != nil {
-		log.Fatal(err)
-	}
-	vv, ok := v.(float64)
+	vv, ok := ui.paramValue(parameter).(float64)
 	if !ok {
-		log.Fatal("error converting parameter value to float")
+		log.Fatalf("parameter %s is not a float", parameter)
 	}
-
+	prec := max(-1, int(math.Ceil(-math.Log10(conf.Precision))))
 	valueLabel.Label = strconv.FormatFloat(vv, 'f', -1, 64) + units
-	value := int(vv * conf.Precision)
-	slider := ui.slider(int(conf.Min/conf.Precision), int(conf.Max/conf.Precision), value, 0, true, func(args *widget.SliderChangedEventArgs) {
+	slider := ui.slider(int(conf.Min/conf.Precision), int(conf.Max/conf.Precision), int(vv/conf.Precision), 0, true, func(args *widget.SliderChangedEventArgs) {
 		v := float64(args.Current) * conf.Precision
-		err := model.SetParameter(ui.world, parameter, v)
-		if err != nil {
-			log.Fatal(err)
-		}
-
-		prec := int(math.Ceil(-math.Log10(conf.Precision)))
-		prec = max(-1, prec)
-		valueLabel.Label = strconv.FormatFloat(v, 'f', prec, 64) + units
+		ui.setParam(parameter, v)
+		valueLabel.Label = strconv.FormatFloat(v, 'f', prec, 64) + units + ui.changedMark(parameter)
 	})
 
 	labels.AddChild(label)
 	labels.AddChild(valueLabel)
-
 	sliders.AddChild(slider)
-
-	root.AddChild(labels)
-	root.AddChild(sliders)
-
-	ui.properties = append(ui.properties, &SliderPropertyFloat{
-		name:      parameter,
-		slider:    slider,
-		precision: conf.Precision,
-	})
-
 	return root
 }
 
 func (ui *UI) parameterSliderI(parameter string, units string, conf *config.SliderInt) *widget.Container {
-	root := widget.NewContainer(
-		widget.ContainerOpts.BackgroundImage(ui.sprites.Background),
-		rowLayout(widget.DirectionVertical, 4, 4),
-		widget.ContainerOpts.WidgetOpts(
-			widget.WidgetOpts.LayoutData(widget.RowLayoutData{
-				Stretch: true,
-			}),
-			widget.WidgetOpts.MinSize(200, 10),
-		),
-	)
-	labels := widget.NewContainer(
-		gridLayout([]bool{true, false}, []bool{true}, 4, 0),
-		widget.ContainerOpts.WidgetOpts(
-			widget.WidgetOpts.LayoutData(widget.RowLayoutData{
-				Stretch: true,
-			}),
-			widget.WidgetOpts.MinSize(200, 10),
-		),
-	)
-	sliders := widget.NewContainer(
-		rowLayout(widget.DirectionVertical, 0, 0),
-		widget.ContainerOpts.WidgetOpts(
-			widget.WidgetOpts.LayoutData(widget.RowLayoutData{
-				Stretch: true,
-			}),
-			widget.WidgetOpts.MinSize(200, 12),
-		),
-	)
+	root, labels, sliders := ui.parameterContainers()
 
 	label := ui.label(strings.Replace(parameter, "params.", "", 1), widget.TextPositionStart)
 	valueLabel := ui.label("100", widget.TextPositionEnd)
 
-	v, err := model.GetParameter(ui.world, parameter)
-	if err != nil {
-		log.Fatal(err)
-	}
-	value, ok := v.(int64)
+	value, ok := ui.paramValue(parameter).(int)
 	if !ok {
-		log.Fatal("error converting parameter value to int")
+		log.Fatalf("parameter %s is not an integer", parameter)
 	}
-
-	valueLabel.Label = strconv.Itoa(int(value)) + units
-	slider := ui.slider(conf.Min, conf.Max, int(value), 0, true, func(args *widget.SliderChangedEventArgs) {
-		err := model.SetParameter(ui.world, parameter, args.Current)
-		valueLabel.Label = strconv.Itoa(args.Current) + units
-		if err != nil {
-			log.Fatal(err)
-		}
+	valueLabel.Label = strconv.Itoa(value) + units
+	slider := ui.slider(conf.Min, conf.Max, value, 0, true, func(args *widget.SliderChangedEventArgs) {
+		ui.setParam(parameter, args.Current)
+		valueLabel.Label = strconv.Itoa(args.Current) + units + ui.changedMark(parameter)
 	})
 
 	labels.AddChild(label)
 	labels.AddChild(valueLabel)
-
 	sliders.AddChild(slider)
+	return root
+}
 
+func (ui *UI) parameterContainers() (root, labels, sliders *widget.Container) {
+	root = widget.NewContainer(
+		widget.ContainerOpts.BackgroundImage(ui.sprites.Background),
+		rowLayout(widget.DirectionVertical, 4, 4),
+		widget.ContainerOpts.WidgetOpts(
+			widget.WidgetOpts.LayoutData(widget.RowLayoutData{Stretch: true}),
+			widget.WidgetOpts.MinSize(200, 10),
+		),
+	)
+	labels = widget.NewContainer(
+		gridLayout([]bool{true, false}, []bool{true}, 4, 0),
+		widget.ContainerOpts.WidgetOpts(
+			widget.WidgetOpts.LayoutData(widget.RowLayoutData{Stretch: true}),
+			widget.WidgetOpts.MinSize(200, 10),
+		),
+	)
+	sliders = widget.NewContainer(
+		rowLayout(widget.DirectionVertical, 0, 4),
+		widget.ContainerOpts.WidgetOpts(
+			widget.WidgetOpts.LayoutData(widget.RowLayoutData{Stretch: true}),
+			widget.WidgetOpts.MinSize(200, 12),
+		),
+	)
 	root.AddChild(labels)
 	root.AddChild(sliders)
-
-	ui.properties = append(ui.properties, &SliderPropertyInt{
-		name:   parameter,
-		slider: slider,
-	})
-
-	return root
+	return root, labels, sliders
 }
 
 func (ui *UI) parameterToggle(parameter string) *widget.Container {
@@ -255,13 +214,9 @@ func (ui *UI) parameterToggle(parameter string) *widget.Container {
 
 	label := ui.label(strings.Replace(parameter, "params.", "", 1), widget.TextPositionStart)
 
-	v, err := model.GetParameter(ui.world, parameter)
-	if err != nil {
-		log.Fatal(err)
-	}
-	value, ok := v.(bool)
+	value, ok := ui.paramValue(parameter).(bool)
 	if !ok {
-		log.Fatal("error converting parameter value to bool")
+		log.Fatalf("parameter %s is not a bool", parameter)
 	}
 
 	uncheckedImage := ebiten.NewImage(12, 12)
@@ -287,8 +242,8 @@ func (ui *UI) parameterToggle(parameter string) *widget.Container {
 			},
 		}),
 		widget.CheckboxOpts.StateChangedHandler(func(args *widget.CheckboxChangedEventArgs) {
-			value := args.State == widget.WidgetChecked
-			model.SetParameter(ui.world, parameter, value)
+			ui.setParam(parameter, args.State == widget.WidgetChecked)
+			label.Label = strings.Replace(parameter, "params.", "", 1) + ui.changedMark(parameter)
 		}),
 	)
 
@@ -299,18 +254,12 @@ func (ui *UI) parameterToggle(parameter string) *widget.Container {
 	root.AddChild(label)
 	root.AddChild(toggle)
 
-	ui.properties = append(ui.properties, &ToggleProperty{
-		name:   parameter,
-		toggle: toggle,
-	})
-
 	return root
 }
 
 func (ui *UI) scrollPanel(width int) (*widget.Container, *widget.Container) {
 	root := widget.NewContainer(
 		widget.ContainerOpts.BackgroundImage(ui.sprites.Background),
-		// the container will use an grid layout to layout its ScrollableContainer and Slider
 		widget.ContainerOpts.Layout(widget.NewGridLayout(
 			widget.GridLayoutOpts.Columns(2),
 			widget.GridLayoutOpts.Spacing(2, 0),
@@ -340,10 +289,8 @@ func (ui *UI) scrollPanel(width int) (*widget.Container, *widget.Container) {
 	)
 	root.AddChild(scrollContainer)
 
-	//Create a function to return the page size used by the slider
 	pageSizeFunc := func() int {
-		ps := int(math.Round(float64(scrollContainer.ViewRect().Dy()) / float64(content.GetWidget().Rect.Dy()) * 1000))
-		return ps
+		return int(math.Round(float64(scrollContainer.ViewRect().Dy()) / float64(content.GetWidget().Rect.Dy()) * 1000))
 	}
 
 	vSlider := widget.NewSlider(
@@ -365,13 +312,9 @@ func (ui *UI) scrollPanel(width int) (*widget.Container, *widget.Container) {
 			},
 		),
 	)
-	//Set the slider's position if the scrollContainer is scrolled by other means than the slider
 	scrollContainer.GetWidget().ScrolledEvent.AddHandler(func(args interface{}) {
 		a := args.(*widget.WidgetScrolledEventArgs)
-		p := pageSizeFunc() / 3
-		if p < 1 {
-			p = 1
-		}
+		p := max(pageSizeFunc()/3, 1)
 		dy := math.Copysign(1.0, a.Y)
 		vSlider.Current -= int(math.Round(dy * float64(p)))
 	})
@@ -410,7 +353,7 @@ func (ui *UI) imagePanel(panel *config.LayoutPanel, height int) *widget.Containe
 		Container: root,
 		Graphic:   graphic,
 		Drawer:    panel.Drawer,
-		Observer:  panel.Observer,
+		Interval:  panel.DrawInterval,
 		canvas: vgimg.New(
 			vg.Points(float64(img.Bounds().Dx())),
 			vg.Points(float64(img.Bounds().Dy()))),

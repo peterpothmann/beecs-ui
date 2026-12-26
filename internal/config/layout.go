@@ -2,6 +2,9 @@ package config
 
 import "github.com/peterpothmann/beecs-ui/internal/plot"
 
+// DefaultDrawInterval is the number of frames between redraws of a plot while the model runs.
+const DefaultDrawInterval = 5
+
 type Layout struct {
 	Parameters []ParameterSection
 	Rows       []LayoutRow
@@ -13,8 +16,8 @@ type LayoutRow struct {
 }
 
 type LayoutPanel struct {
-	Drawer   plot.Drawer
-	Observer any
+	Drawer       plot.Drawer
+	DrawInterval int
 }
 
 type layoutJs struct {
@@ -28,11 +31,10 @@ type layoutRowJs struct {
 }
 
 type layoutPanelJs struct {
-	Template       string
-	Drawer         string
-	DrawerConfig   entry
-	Observer       string
-	ObserverConfig entry
+	Template     string
+	Drawer       string
+	Config       entry
+	DrawInterval int
 }
 
 type entry struct {

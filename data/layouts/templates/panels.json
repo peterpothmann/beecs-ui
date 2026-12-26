@@ -1,111 +1,91 @@
 {
-    "obs.AgeStructure": {
-        "Drawer": "plot.Lines",
-        "DrawerConfig": {
-            "Labels": {
-                "Title": "Worker age classes",
-                "X":     "Age [d]",
-                "Y":     "Count"
-            },
-            "YLim": [0, 2000],
-            "DrawInterval": 5
-        },
-        "Observer": "obs.AgeStructure"
+    "AgeStructure": {
+        "Drawer": "Lines",
+        "Config": {
+            "Labels": {"Title": "Worker age classes", "X": "Age [d]", "Y": "Count"},
+            "Table": "AgeStructure",
+            "YLim": [0, 2000]
+        }
     },
-    "obs.WorkerCohorts": {
-        "Drawer": "plot.TimeSeries",
-        "DrawerConfig": {
-            "Labels": {
-                "Title": "Worker cohorts",
-                "X":     "Time [d]",
-                "Y":     "Count"
-            },
-            "MaxRows":      730,
-            "DrawInterval": 5
-        },
-        "Observer": "obs.WorkerCohorts",
-        "ObserverConfig": {"Cumulative": false}
+    "WorkerCohorts": {
+        "Drawer": "TimeSeries",
+        "Config": {
+            "Labels": {"Title": "Worker cohorts", "X": "Time [d]", "Y": "Count"},
+            "Series": ["Workers.Eggs", "Workers.Larvae", "Workers.Pupae", "Workers.InHive", "Workers.Foragers"],
+            "MaxRows": 730
+        }
     },
-    "obs.WorkerCohortsCumulative": {
-        "Drawer": "plot.TimeSeries",
-        "DrawerConfig": {
-            "Labels": {
-                "Title": "Worker cohorts",
-                "X":     "Time [d]",
-                "Y":     "Count"
-            },
-            "MaxRows":      730,
-            "DrawInterval": 5
-        },
-        "Observer": "obs.WorkerCohorts",
-        "ObserverConfig": {"Cumulative": true}
+    "WorkerCohortsCumulative": {
+        "Drawer": "TimeSeries",
+        "Config": {
+            "Labels": {"Title": "Worker cohorts", "X": "Time [d]", "Y": "Count"},
+            "Series": ["Workers.Eggs", "Workers.Larvae", "Workers.Pupae", "Workers.InHive", "Workers.Foragers"],
+            "Stacked": true,
+            "MaxRows": 730
+        }
     },
-    "obs.Stores": {
-        "Drawer": "plot.TimeSeries",
-        "DrawerConfig": {
-            "Labels": {
-                "Title": "In-hive stores",
-                "X":     "Time [d]",
-                "Y":     "Amount [kg]"
-            },
-            "Columns":      ["Honey", "Pollen x20"],
-            "MaxRows":      730,
-            "DrawInterval": 5
-        },
-        "Observer": "obs.Stores",
-        "ObserverConfig": {"PollenFactor": 20}
+    "Stores": {
+        "Drawer": "TimeSeries",
+        "Config": {
+            "Labels": {"Title": "In-hive stores", "X": "Time [d]", "Y": "Amount [kg]"},
+            "Series": ["Stores.Honey", {"Metric": "Stores.Pollen", "Scale": 20}],
+            "MaxRows": 730
+        }
     },
-    "obs.ForagingStats": {
-        "Drawer": "plot.Lines",
-        "DrawerConfig": {
-            "Labels": {
-                "Title": "Foraging activity",
-                "X":     "Time [rounds]",
-                "Y":     "Foragers"
-            },
-            "X":            "Round",
-            "XLim":         [0, 42],
-            "DrawInterval": 5
-        },
-        "Observer": "obs.ForagingStats"
+    "ForagingRounds": {
+        "Drawer": "Lines",
+        "Config": {
+            "Labels": {"Title": "Foraging activity", "X": "Time [rounds]", "Y": "Foragers"},
+            "Table": "ForagingRounds",
+            "XLim": [0, 42]
+        }
     },
-    "obs.PatchNectar": {
-        "Drawer": "plot.TimeSeries",
-        "DrawerConfig": {
-            "Labels": {
-                "Title": "Patch nectar",
-                "X":     "Time [d]",
-                "Y":     "Amount [L]"
-            },
-            "MaxRows":      730,
-            "DrawInterval": 5
-        },
-        "Observer": "obs.PatchNectar"
+    "PatchNectar": {
+        "Drawer": "TimeSeries",
+        "Config": {
+            "Labels": {"Title": "Patch nectar", "X": "Time [d]", "Y": "Amount [L]"},
+            "Series": ["Patches.Nectar"],
+            "MaxRows": 730
+        }
     },
-    "obs.PatchPollen": {
-        "Drawer": "plot.TimeSeries",
-        "DrawerConfig": {
-            "Labels": {
-                "Title": "Patch pollen",
-                "X":     "Time [d]",
-                "Y":     "Amount [g]"
-            },
-            "MaxRows":      730,
-            "DrawInterval": 5
-        },
-        "Observer": "obs.PatchPollen"
+    "PatchPollen": {
+        "Drawer": "TimeSeries",
+        "Config": {
+            "Labels": {"Title": "Patch pollen", "X": "Time [d]", "Y": "Amount [g]"},
+            "Series": ["Patches.Pollen"],
+            "MaxRows": 730
+        }
     },
-    "obs.ForagingPeriod": {
-        "Drawer": "plot.TimeSeries",
-        "DrawerConfig": {
-            "Labels": {
-                "Title": "Foraging period",
-                "X":     "Time [d]",
-                "Y":     "Daily foraging [h]"
-            },
-            "MaxRows":      730,
-            "DrawInterval": 5
-        },
-        "Observer": "obs.ForagingPeriod"
+    "ForagingPeriod": {
+        "Drawer": "TimeSeries",
+        "Config": {
+            "Labels": {"Title": "Foraging period", "X": "Time [d]", "Y": "Daily foraging [h]"},
+            "Series": ["Foraging.Period"],
+            "MaxRows": 730
+        }
+    },
+    "BroodFlows": {
+        "Drawer": "TimeSeries",
+        "Config": {
+            "Labels": {"Title": "Daily brood flows", "X": "Time [d]", "Y": "Individuals per day"},
+            "Series": ["Flows.EggsLaid", "Flows.Emerged", "Flows.BroodKilled"],
+            "MaxRows": 730
+        }
+    },
+    "ForagerFlows": {
+        "Drawer": "TimeSeries",
+        "Config": {
+            "Labels": {"Title": "Daily forager flows", "X": "Time [d]", "Y": "Individuals per day"},
+            "Series": ["Flows.ToForagers", "Flows.ForagerDeaths"],
+            "MaxRows": 730
+        }
+    },
+    "HoneyFlows": {
+        "Drawer": "TimeSeries",
+        "Config": {
+            "Labels": {"Title": "Daily honey flows", "X": "Time [d]", "Y": "Honey [kg/d]"},
+            "Series": ["Flows.HoneyForaging", "Flows.HoneyConsumed"],
+            "MaxRows": 730
+        }
     }
 }

@@ -4,152 +4,94 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/mlange-42/ark-tools/observer"
-	"github.com/mlange-42/ark/ecs"
-	"gonum.org/v1/plot"
+	"github.com/peterpothmann/beecs-ui/internal/metrics"
 	"gonum.org/v1/plot/plotter"
-	"gonum.org/v1/plot/vg/draw"
 	"gonum.org/v1/plot/vg/vgimg"
 )
 
-// Lines plot drawer.
-//
-// Creates a line series per column of the observer.
-// Replaces the complete data by the table provided by the observer on every update.
-// Particularly useful for live histograms.
+// Lines plots a table of the shown day, one line per column, e.g. the age structure.
 type Lines struct {
-	observer     observer.Table // Observer providing a data series for lines.
-	X            string         // X column name. Optional. Defaults to row index.
-	Y            []string       // Y column names. Optional. Defaults to all but X column.
-	XLim         [2]float64     // X axis limits. Optional, default auto.
-	YLim         [2]float64     // Y axis limits. Optional, default auto.
-	Labels       Labels         // Labels for plot and axes. Optional.
-	DrawInterval int
+	Labels  Labels     // labels for plot and axes. Optional.
+	Table   string     // table key, see package metrics.
+	Columns []string   // y columns. Optional, defaults to all but the first (x) column.
+	XLim    [2]float64 // x axis limits. Optional, default auto.
+	YLim    [2]float64 // y axis limits. Optional, default auto.
 
-	xIndex   int
-	yIndices []int
-
-	headers []string
-	series  []plotter.XYs
-
-	drawStep   uint64
-	hasChanged bool
+	table   *metrics.Table
+	indices []int
 }
 
-// Initialize the drawer.
-func (l *Lines) Initialize(w *ecs.World, obs any) error {
-	table, castOk := obs.(observer.Table)
-	if !castOk {
-		return fmt.Errorf("unable to cast %T to table observer", obs)
+// Init resolves the table and columns.
+func (l *Lines) Init() error {
+	t, err := metrics.GetTable(l.Table)
+	if err != nil {
+		return err
 	}
-	l.observer = table
-	l.observer.Initialize(w)
-
-	l.headers = l.observer.Header()
-
-	var ok bool
-	if l.X == "" {
-		l.xIndex = -1
-	} else {
-		l.xIndex, ok = find(l.headers, l.X)
+	l.table = t
+	if len(l.Columns) == 0 {
+		for i := 1; i < len(t.Header); i++ {
+			l.indices = append(l.indices, i)
+		}
+		return nil
+	}
+	for _, c := range l.Columns {
+		i, ok := find(t.Header, c)
 		if !ok {
-			return fmt.Errorf("x column '%s' not found", l.X)
+			return fmt.Errorf("table %s has no column '%s'", l.Table, c)
 		}
+		l.indices = append(l.indices, i)
 	}
-
-	if len(l.Y) == 0 {
-		l.yIndices = make([]int, 0, len(l.headers))
-		for i := 0; i < len(l.headers); i++ {
-			if i != l.xIndex {
-				l.yIndices = append(l.yIndices, i)
-			}
-		}
-	} else {
-		l.yIndices = make([]int, len(l.Y))
-		for i, y := range l.Y {
-			l.yIndices[i], ok = find(l.headers, y)
-			if !ok {
-				return fmt.Errorf("y column '%s' not found", y)
-			}
-		}
-	}
-
-	l.series = make([]plotter.XYs, len(l.yIndices))
-
 	return nil
 }
 
-func (l *Lines) SetChanged() {
-	l.hasChanged = true
-}
+// Draw the plot.
+func (l *Lines) Draw(ctx *Context, canvas *vgimg.Canvas) {
+	labels := l.Labels
+	labels.Title = fmt.Sprintf("%s, day %d", labels.Title, ctx.Shown)
+	missing := false
 
-// Update the drawer.
-func (l *Lines) Update(w *ecs.World) {
-	l.observer.Update(w)
-	l.hasChanged = true
-}
-
-// Draw the drawer.
-func (l *Lines) Draw(w *ecs.World, canvas *vgimg.Canvas) bool {
-	if !l.hasChanged || (l.DrawInterval > 1 && l.drawStep%uint64(l.DrawInterval) != 0) {
-		l.drawStep++
-		return false
+	p := newPlot(labels)
+	for ri, h := range ctx.Runs {
+		day := h.Day(ctx.Shown)
+		if day == nil {
+			continue
+		}
+		rows := l.table.Rows(day)
+		if rows == nil {
+			missing = true
+			continue
+		}
+		for li, col := range l.indices {
+			xys := make(plotter.XYs, 0, len(rows))
+			for _, row := range rows {
+				if !math.IsNaN(row[col]) {
+					xys = append(xys, plotter.XY{X: row[0], Y: row[col]})
+				}
+			}
+			if len(xys) == 0 {
+				continue
+			}
+			line, err := plotter.NewLine(xys)
+			if err != nil {
+				continue
+			}
+			line.Color = defaultColors[li%len(defaultColors)]
+			line.Dashes = runDashes(ri)
+			p.Add(line)
+			if ri == 0 {
+				p.Legend.Add(l.table.Header[col], line)
+			}
+		}
 	}
-
-	l.updateData(w)
-
-	p := plot.New()
-	setLabels(p, l.Labels)
-
-	p.X.Tick.Marker = removeLastTicks{}
-
-	if l.YLim[0] != 0 || l.YLim[1] != 0 {
-		p.Y.Min = l.YLim[0]
-		p.Y.Max = l.YLim[1]
+	if missing {
+		p.Title.Text += " (detail not kept)"
 	}
 
 	if l.XLim[0] != 0 || l.XLim[1] != 0 {
-		p.X.Min = l.XLim[0]
-		p.X.Max = l.XLim[1]
+		p.X.Min, p.X.Max = l.XLim[0], l.XLim[1]
 	}
-
-	p.Legend = plot.NewLegend()
-	p.Legend.TextStyle.Font.Variant = "Mono"
-
-	for i := 0; i < len(l.series); i++ {
-		idx := l.yIndices[i]
-		lines, err := plotter.NewLine(l.series[i])
-		if err != nil {
-			panic(err)
-		}
-		lines.Color = defaultColors[i%len(defaultColors)]
-		p.Add(lines)
-		p.Legend.Add(l.headers[idx], lines)
+	if l.YLim[0] != 0 || l.YLim[1] != 0 {
+		p.Y.Min, p.Y.Max = l.YLim[0], l.YLim[1]
 	}
-
-	p.Draw(draw.New(canvas))
-
-	l.drawStep++
-	l.hasChanged = false
-	return true
-}
-
-func (l *Lines) updateData(w *ecs.World) {
-	data := l.observer.Values(w)
-	xi := l.xIndex
-	yis := l.yIndices
-
-	for i, idx := range yis {
-		l.series[i] = l.series[i][:0]
-		for j, row := range data {
-			x := float64(j)
-			if xi >= 0 {
-				x = row[xi]
-			}
-			if math.IsNaN(row[idx]) {
-				continue
-			}
-			l.series[i] = append(l.series[i], plotter.XY{X: x, Y: row[idx]})
-		}
-	}
+	drawPlot(p, canvas)
 }

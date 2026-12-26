@@ -2,6 +2,7 @@ package ui
 
 import (
 	"github.com/ebitenui/ebitenui/widget"
+	"github.com/peterpothmann/beecs-ui/internal/sim"
 )
 
 func (ui *UI) createTopBar() *widget.Container {
@@ -22,71 +23,51 @@ func (ui *UI) createTopBar() *widget.Container {
 
 func (ui *UI) createTopBarLabels() *widget.Container {
 	labels := widget.NewContainer(
-		//widget.ContainerOpts.BackgroundImage(ui.sprites.Background),
 		rowLayout(widget.DirectionHorizontal, 4, 4),
 		widget.ContainerOpts.WidgetOpts(
 			widget.WidgetOpts.LayoutData(widget.GridLayoutData{}),
 			widget.WidgetOpts.MinSize(200, 10),
 		),
 	)
-	ui.InfoLabel = ui.label("", widget.TextPositionStart)
+	ui.infoLabel = ui.label("", widget.TextPositionStart)
 
-	labels.AddChild(ui.InfoLabel)
+	labels.AddChild(ui.infoLabel)
 	return labels
 }
 
 func (ui *UI) createTopBarButtons() *widget.Container {
 	buttons := widget.NewContainer(
-		//widget.ContainerOpts.BackgroundImage(ui.sprites.Background),
 		rowLayout(widget.DirectionHorizontal, 4, 4),
 		widget.ContainerOpts.WidgetOpts(
 			widget.WidgetOpts.LayoutData(widget.GridLayoutData{}),
 			widget.WidgetOpts.MinSize(40, 10),
 		),
 	)
+	s := ui.session
 
-	speedSlider := ui.slider(0, len(ui.speed.Speeds)-1, int(ui.speed.SpeedIndex), 140, false, func(args *widget.SliderChangedEventArgs) {
-		ui.speed.SpeedIndex = uint8(args.Slider.Current)
+	ui.speedSlider = ui.slider(0, len(sim.Speeds)-1, s.Clock.Speed, 140, false, func(args *widget.SliderChangedEventArgs) {
+		s.Clock.Speed = args.Slider.Current
 	})
+	ui.speedLabel = ui.label("    1 d/s", widget.TextPositionEnd)
 
-	ui.SpeedLabel = ui.label("  30 TPS", widget.TextPositionEnd)
-
-	resetButton := ui.button("<<", func(args *widget.ButtonClickedEventArgs) {
-		params := map[string]any{}
-		for _, p := range ui.properties {
-			params[p.Name()] = p.Value()
-		}
-
-		ui.resetFn(params, uint8(speedSlider.Current))
+	restart := ui.button("<<", func(args *widget.ButtonClickedEventArgs) { ui.Restart() })
+	back := ui.button("<", func(args *widget.ButtonClickedEventArgs) {
+		s.Clock.Paused = true
+		s.ViewBack(1)
 	})
+	ui.pauseButton = ui.button(">>", func(args *widget.ButtonClickedEventArgs) { s.TogglePause() })
+	step := ui.button(">", func(args *widget.ButtonClickedEventArgs) { s.StepOnce() })
+	month := ui.button(">M", func(args *widget.ButtonClickedEventArgs) { s.RunDays(30) })
+	year := ui.button(">Y", func(args *widget.ButtonClickedEventArgs) { s.RunDays(365) })
 
-	ui.PauseButton = ui.button(">>", func(args *widget.ButtonClickedEventArgs) {
-		ui.speed.Pause = !ui.speed.Pause
-		ui.speed.NextPause = -1
-	})
-
-	stepButton := ui.button(">", func(args *widget.ButtonClickedEventArgs) {
-		ui.speed.Pause = false
-		ui.speed.NextPause = ui.time.Tick + 1
-	})
-
-	stepMonthButton := ui.button(">M", func(args *widget.ButtonClickedEventArgs) {
-		ui.speed.Pause = false
-		ui.speed.NextPause = ui.time.Tick + 30
-	})
-
-	stepYearButton := ui.button(">Y", func(args *widget.ButtonClickedEventArgs) {
-		ui.speed.Pause = false
-		ui.speed.NextPause = ui.time.Tick + 365
-	})
-
-	buttons.AddChild(speedSlider)
-	buttons.AddChild(ui.SpeedLabel)
-	buttons.AddChild(resetButton)
-	buttons.AddChild(ui.PauseButton)
-	buttons.AddChild(stepButton)
-	buttons.AddChild(stepMonthButton)
-	buttons.AddChild(stepYearButton)
+	buttons.AddChild(ui.speedSlider)
+	buttons.AddChild(ui.speedLabel)
+	buttons.AddChild(restart)
+	buttons.AddChild(back)
+	buttons.AddChild(ui.pauseButton)
+	buttons.AddChild(step)
+	buttons.AddChild(month)
+	buttons.AddChild(year)
 
 	return buttons
 }

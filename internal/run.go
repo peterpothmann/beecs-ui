@@ -1,110 +1,56 @@
 package game
 
 import (
-	"log"
+	"errors"
 	"path/filepath"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/mlange-42/ark-tools/app"
-	"github.com/mlange-42/ark/ecs"
-	"github.com/peterpothmann/beecs-ui/data"
-	"github.com/peterpothmann/beecs-ui/internal/res"
-	"github.com/peterpothmann/beecs-ui/internal/sys"
-	"github.com/mlange-42/beecs/model"
 	"github.com/mlange-42/beecs/params"
+	"github.com/peterpothmann/beecs-ui/internal/sim"
+	"github.com/peterpothmann/beecs-ui/internal/ui"
 )
 
-const TPS = 30
+// Options are the command line settings.
+type Options struct {
+	Layout     string // built-in layout name or JSON file
+	ParamsFile string // parameter file, "" for defaults
+	Seed       int    // random seed, <= 0 draws one
+	Speed      int    // index into sim.Speeds
 
-func Run(layout string, paramsFile string, speed uint8) {
-	game := NewGame(nil)
-	game.Initialize()
-
-	if err := initGame(&game, layout, paramsFile, map[string]any{}, speed); err != nil {
-		log.Fatal(err)
-	}
-
-	if err := game.Run(); err != nil {
-		log.Fatal(err)
-	}
+	Screenshot string // save a screenshot to this PNG file after ShotDays days and exit
+	ShotDays   int
 }
 
-func run(g *Game, layout string, paramsFile string, overwriteParams map[string]any, speed uint8) {
-	if err := initGame(g, layout, paramsFile, overwriteParams, speed); err != nil {
-		panic(err)
+// Run opens the window and blocks until it is closed.
+func Run(o Options) error {
+	p := params.CustomParams{Parameters: params.Default()}
+	if o.ParamsFile != "" {
+		if err := p.FromJSONFile(o.ParamsFile); err != nil {
+			return err
+		}
+		p.Parameters.WorkingDirectory.Path = filepath.Dir(o.ParamsFile)
 	}
-}
 
-func initGame(g *Game, layout string, paramsFile string, overwriteParams map[string]any, speed uint8) error {
+	session, err := sim.NewSession([]params.CustomParams{p}, o.Seed, o.Speed)
+	if err != nil {
+		return err
+	}
+	session.StepDays(o.ShotDays)
+
+	u, err := ui.New(session, o.Layout)
+	if err != nil {
+		return err
+	}
+
+	ebiten.SetTPS(sim.TPS)
 	ebiten.SetVsyncEnabled(true)
-	ebiten.SetTPS(TPS)
+	ebiten.SetWindowSize(1280, 800)
+	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
+	ebiten.SetWindowTitle("beecs-ui")
 
-	g.Reset()
-	g.Model = app.New()
-
-	p := params.CustomParams{
-		Parameters: params.Default(),
+	g := &Game{session: session, ui: u, screenshot: o.Screenshot}
+	if err := ebiten.RunGame(g); err != nil && !errors.Is(err, errScreenshotDone) {
+		return err
 	}
-	if paramsFile != "" {
-		err := p.FromJSONFile(paramsFile)
-		if err != nil {
-			return err
-		}
-		p.Parameters.WorkingDirectory.Path = filepath.Dir(paramsFile)
-	}
-
-	p.Parameters.Termination.MaxTicks = 0
-
-	model.Default(&p, g.Model)
-
-	ecs.AddResource(g.Model.World, &res.GameSpeed{
-		Speeds:     []uint16{5, 7, 10, 15, 30, 60, 120, 240, 480, 1000, 9999},
-		SpeedIndex: speed,
-		Pause:      true,
-	})
-
-	ecs.AddResource(g.Model.World, &res.GameTick{})
-
-	ecs.AddResource(g.Model.World, &g.Screen)
-	ecs.AddResource(g.Model.World, &g.Mouse)
-
-	sprites := res.NewSprites(data.Images, "images")
-	ecs.AddResource(g.Model.World, &sprites)
-
-	fonts := res.NewFonts(data.Fonts, "fonts")
-	ecs.AddResource(g.Model.World, &fonts)
-
-	for name, value := range overwriteParams {
-		err := model.SetParameter(g.Model.World, name, value)
-		if err != nil {
-			return err
-		}
-	}
-
-	g.Model.AddSystem(&sys.InitUI{
-		ResetFn: func(parameters map[string]any, speed uint8) {
-			run(g, layout, paramsFile, parameters, speed)
-		},
-		LayoutData: data.Layouts,
-		Layout:     layout,
-	})
-
-	g.Systems = append(g.Systems, &sys.UpdateUI{})
-
-	g.Systems = append(g.Systems, &sys.Tick{})
-
-	g.Systems = append(g.Systems, &sys.GameControls{
-		PauseKey:      ebiten.KeySpace,
-		StepKey:       ebiten.KeyArrowRight,
-		SlowerKey:     '[',
-		FasterKey:     ']',
-		FullscreenKey: ebiten.KeyF11,
-	})
-
-	g.Model.AddUISystem(&sys.RenderUI{})
-
-	g.Model.Initialize()
-	g.InitializeRun()
-
 	return nil
 }

@@ -6,7 +6,6 @@ import (
 
 	"github.com/ebitenui/ebitenui/widget"
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/mlange-42/ark/ecs"
 	"github.com/peterpothmann/beecs-ui/internal/plot"
 	"gonum.org/v1/plot/vg"
 	"gonum.org/v1/plot/vg/vgimg"
@@ -16,20 +15,22 @@ const imageMargin = 12
 
 var scale = calcScaleCorrection()
 
+// drawState is what a plot depends on. The plot is redrawn when it changes.
+type drawState struct {
+	version       uint64
+	shown, latest int
+}
+
 type ImagePanel struct {
 	Container *widget.Container
 	Graphic   *widget.Graphic
 	Drawer    plot.Drawer
-	Observer  any
+	Interval  int // minimum frames between redraws
 	canvas    *vgimg.Canvas
-}
 
-func (p *ImagePanel) Initialize(world *ecs.World) error {
-	return p.Drawer.Initialize(world, p.Observer)
-}
-
-func (p *ImagePanel) Update(world *ecs.World) {
-	p.Drawer.Update(world)
+	drawn  drawState
+	valid  bool // the image shows drawn
+	frames int  // frames since the last redraw
 }
 
 func (p *ImagePanel) Resize() {
@@ -49,19 +50,24 @@ func (p *ImagePanel) Resize() {
 	p.Graphic.Image = img
 
 	p.Container.AddChild(p.Graphic)
-	p.Drawer.SetChanged()
+	p.valid = false
 }
 
-func (p *ImagePanel) Draw(world *ecs.World) {
-	if p.Drawer.Draw(world, p.canvas) {
-		img := p.canvas.Image()
-
-		rgb, ok := img.(*image.RGBA)
-		if !ok {
-			log.Fatal("not an RGBA image")
-		}
-		p.Graphic.Image.WritePixels(rgb.Pix)
+// Draw redraws the plot if its data or the shown day changed, at most every Interval frames.
+func (p *ImagePanel) Draw(ctx *plot.Context, version uint64) {
+	p.frames++
+	state := drawState{version: version, shown: ctx.Shown, latest: ctx.Latest}
+	if p.valid && (state == p.drawn || p.frames < p.Interval) {
+		return
 	}
+	p.Drawer.Draw(ctx, p.canvas)
+
+	rgb, ok := p.canvas.Image().(*image.RGBA)
+	if !ok {
+		log.Fatal("not an RGBA image")
+	}
+	p.Graphic.Image.WritePixels(rgb.Pix)
+	p.drawn, p.valid, p.frames = state, true, 0
 }
 
 // Calculate scale correction for scaled monitors.
