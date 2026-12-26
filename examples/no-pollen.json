@@ -1,0 +1,10 @@
+{
+    "Parameters": {
+        "InitialPatches": {
+            "Patches": [
+                {"DistToColony": 1500, "ConstantPatch": {"Nectar": 20, "NectarConcentration": 1.5, "Pollen": 0, "DetectionProbability": 0.2}},
+                {"DistToColony": 500, "ConstantPatch": {"Nectar": 20, "NectarConcentration": 1.5, "Pollen": 0, "DetectionProbability": 0.2}}
+            ]
+        }
+    }
+}

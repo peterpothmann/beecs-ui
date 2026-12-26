@@ -1,6 +1,7 @@
 package paramedit
 
 import (
+	"path/filepath"
 	"reflect"
 	"testing"
 
@@ -126,6 +127,31 @@ func TestPresetsValid(t *testing.T) {
 		ApplyPatches(&p, &pr)
 		if err := sim.Validate(&p); err != nil {
 			t.Errorf("patches %s: %v", pr.Name, err)
+		}
+	}
+}
+
+// The example scenarios must load, validate and run.
+func TestExamples(t *testing.T) {
+	files, err := filepath.Glob("../../examples/*.json")
+	if err != nil || len(files) < 3 {
+		t.Fatalf("examples not found: %v %v", files, err)
+	}
+	for _, f := range files {
+		p := params.CustomParams{Parameters: params.Default()}
+		if err := p.FromJSONFile(f); err != nil {
+			t.Fatalf("%s: %v", f, err)
+		}
+		p.Parameters.WorkingDirectory.Path = filepath.Dir(f)
+		r, err := sim.NewRun(p, 1)
+		if err != nil {
+			t.Fatalf("%s: %v", f, err)
+		}
+		for range 30 {
+			r.Step()
+		}
+		if r.Err() != nil {
+			t.Fatalf("%s: %v", f, r.Err())
 		}
 	}
 }

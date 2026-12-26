@@ -1,57 +1,51 @@
-package game
+// Package beecsui starts beecs-ui: a run of beecs, shown as a page in the web browser.
+package beecsui
 
 import (
-	"errors"
+	"os"
 	"path/filepath"
 
-	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/mlange-42/beecs/params"
 	"github.com/peterpothmann/beecs-ui/internal/sim"
-	"github.com/peterpothmann/beecs-ui/internal/ui"
+	"github.com/peterpothmann/beecs-ui/internal/web"
 )
 
 // Options are the command line settings.
 type Options struct {
-	Layout     string // built-in layout name or JSON file
-	ParamsFile string // parameter file, "" for defaults
+	ParamsFile string // parameter file, "" for the defaults
 	Seed       int    // random seed, <= 0 draws one
-	Speed      int    // index into sim.Speeds
-
-	Screenshot string // save a screenshot to this PNG file after ShotDays days and exit
-	ShotDays   int
-	Tab        string // tab shown at the start, e.g. "Parameters"
+	Days       int    // days to simulate before the page opens
+	NoBrowser  bool   // print the address only, e.g. on a computer without a display
 }
 
-// Run opens the window and blocks until it is closed.
+// Run starts the run and shows it in the web browser. It returns when the page or Ctrl+C ends it.
 func Run(o Options) error {
 	p := params.CustomParams{Parameters: params.Default()}
+	title := web.DefaultTitle
 	if o.ParamsFile != "" {
 		if err := p.FromJSONFile(o.ParamsFile); err != nil {
 			return err
 		}
 		p.Parameters.WorkingDirectory.Path = filepath.Dir(o.ParamsFile)
+		title = filepath.Base(o.ParamsFile)
 	}
-
-	session, err := sim.NewSession([]params.CustomParams{p}, o.Seed, o.Speed)
+	seed := o.Seed
+	if seed <= 0 {
+		seed = sim.DrawSeed()
+	}
+	run, err := sim.NewRun(p, seed)
 	if err != nil {
 		return err
 	}
-	session.StepDays(o.ShotDays)
+	run.StepDays(o.Days, 0)
 
-	u, err := ui.New(session, o.Layout, o.Tab)
+	app, err := web.NewApp(run, title)
 	if err != nil {
 		return err
 	}
-
-	ebiten.SetTPS(sim.TPS)
-	ebiten.SetVsyncEnabled(true)
-	ebiten.SetWindowSize(1280, 800)
-	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
-	ebiten.SetWindowTitle("beecs-ui")
-
-	g := &Game{session: session, ui: u, screenshot: o.Screenshot}
-	if err := ebiten.RunGame(g); err != nil && !errors.Is(err, errScreenshotDone) {
-		return err
+	open := web.OpenBrowser
+	if o.NoBrowser {
+		open = func(string) error { return nil }
 	}
-	return nil
+	return web.Show(app, web.Config{Log: os.Stdout, Open: open})
 }

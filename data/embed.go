@@ -1,15 +1,7 @@
+// Package data holds the files that beecs-ui needs besides the model.
 package data
 
 import "embed"
-
-//go:embed fonts
-var Fonts embed.FS
-
-//go:embed images
-var Images embed.FS
-
-//go:embed layouts
-var Layouts embed.FS
 
 // ParamsMeta overlays the documentation of the beecs parameters.
 //

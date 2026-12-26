@@ -3,6 +3,7 @@ package sim
 import (
 	"math"
 	"testing"
+	"time"
 
 	"github.com/mlange-42/ark/ecs"
 	"github.com/mlange-42/beecs/globals"
@@ -120,30 +121,29 @@ func TestDetailBuffer(t *testing.T) {
 	}
 }
 
-func TestSessionView(t *testing.T) {
-	s, err := NewSession([]params.CustomParams{defaultParams()}, 3, 0)
+// Two runs with equal parameters and seed must have identical histories. StepDays stops at its time budget.
+func TestEqualRuns(t *testing.T) {
+	a, err := NewRun(defaultParams(), 9)
 	if err != nil {
 		t.Fatal(err)
 	}
-	s.StepDays(10)
-	s.ViewBack(4)
-	if s.Shown() != 6 || !s.Viewing() {
-		t.Fatalf("shown %d, viewing %v", s.Shown(), s.Viewing())
+	b, err := NewRun(defaultParams(), 9)
+	if err != nil {
+		t.Fatal(err)
 	}
-	s.StepOnce()
-	if s.Shown() != 7 || s.Latest() != 10 {
-		t.Fatalf("step while viewing: shown %d, latest %d", s.Shown(), s.Latest())
+	a.StepDays(400, 0)
+	b.StepDays(400, time.Nanosecond)
+	if n := b.History().Latest(); n >= 400 {
+		t.Fatalf("%d days in one nanosecond", n)
 	}
-	s.ViewBack(100)
-	if s.Shown() != 0 {
-		t.Fatalf("view back to start: shown %d", s.Shown())
+	b.StepDays(400-b.History().Latest(), 0)
+	if a.History().Len() != 401 || b.History().Len() != 401 {
+		t.Fatalf("lengths %d, %d", a.History().Len(), b.History().Len())
 	}
-	s.ViewDay(10)
-	if s.Viewing() {
-		t.Fatal("latest day must not count as viewing")
-	}
-	s.StepOnce()
-	if s.Latest() != 11 {
-		t.Fatalf("latest %d", s.Latest())
+	for i := range a.History().Len() {
+		da, db := a.History().Day(i), b.History().Day(i)
+		if da.Pop != db.Pop || da.Stores != db.Stores || da.Flows != db.Flows {
+			t.Fatalf("day %d differs", i)
+		}
 	}
 }

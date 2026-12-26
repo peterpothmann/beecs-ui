@@ -10,18 +10,24 @@ const (
 
 // State is the colony state a probe reads between two model systems.
 type State struct {
-	Eggs, Larvae, Pupae, InHive [2]int // individuals per stage, workers and drones
+	Eggs   [2]int `json:"eggs"` // individuals per stage, workers and drones
+	Larvae [2]int `json:"larvae"`
+	Pupae  [2]int `json:"pupae"`
+	InHive [2]int `json:"inHive"`
 
-	EggsLast, LarvaeLast, PupaeLast, InHiveLast [2]int // oldest cohort of each stage
+	EggsLast   [2]int `json:"-"` // oldest cohort of each stage
+	LarvaeLast [2]int `json:"-"`
+	PupaeLast  [2]int `json:"-"`
+	InHiveLast [2]int `json:"-"`
 
-	Foragers    int    // forager individuals
-	NewForagers int    // individuals waiting to become forager squadrons
-	NewInHive   [2]int // emerged adults waiting to be added to the in-hive cohorts
+	Foragers    int    `json:"foragers"`    // forager individuals
+	NewForagers int    `json:"newForagers"` // individuals waiting to become forager squadrons
+	NewInHive   [2]int `json:"newInHive"`   // emerged adults waiting to be added to the in-hive cohorts
 
-	Honey  float64 // honey store [kJ]
-	Pollen float64 // pollen store [g]
+	Honey  float64 `json:"honey"`  // honey store [kJ]
+	Pollen float64 `json:"pollen"` // pollen store [g]
 
-	Aff int // age of first foraging [d]
+	Aff int `json:"aff"` // age of first foraging [d]
 }
 
 // probe is a read-only system placed between two model systems.

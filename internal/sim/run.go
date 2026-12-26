@@ -2,6 +2,9 @@ package sim
 
 import (
 	"fmt"
+	"math"
+	"math/rand/v2"
+	"time"
 
 	"github.com/mlange-42/ark-tools/app"
 	"github.com/mlange-42/beecs/model"
@@ -19,6 +22,9 @@ type Run struct {
 	finished bool
 	err      error
 }
+
+// DrawSeed returns a random positive seed.
+func DrawSeed() int { return rand.IntN(math.MaxInt32-1) + 1 }
 
 // NewRun builds and initializes a run of the default beecs model with probes between all systems.
 // The seed must be positive, so that runs are reproducible.
@@ -75,6 +81,18 @@ func (r *Run) Finished() bool { return r.finished }
 
 // Err returns the error that ended the run, if any.
 func (r *Run) Err() error { return r.err }
+
+// StepDays simulates up to days days. It stops when the time budget is used up, so that a page that waits for it stays
+// responsive. A budget of 0 has no limit.
+func (r *Run) StepDays(days int, budget time.Duration) {
+	start := time.Now()
+	for range days {
+		if r.finished || (budget > 0 && time.Since(start) > budget) {
+			return
+		}
+		r.Step()
+	}
+}
 
 // Step simulates one day and records it.
 func (r *Run) Step() {

@@ -5,49 +5,56 @@
 [![Go Reference](https://img.shields.io/badge/reference-%23007D9C?logo=go&logoColor=white&labelColor=gray)](https://pkg.go.dev/github.com/peterpothmann/beecs-ui)
 [![GitHub](https://img.shields.io/badge/github-repo-blue?logo=github)](https://github.com/peterpothmann/beecs-ui)
 
-Graphical user interface for the [beecs](https://github.com/mlange-42/beecs) honeybee model and derivatives.
+Graphical user interface for the [beecs](https://github.com/mlange-42/beecs) honeybee model,
+a Go implementation of BEEHAVE. It is a fork of [mlange-42/beecs-ui](https://github.com/mlange-42/beecs-ui)
+and runs as a page in the web browser.
 
-![beecs-ui screenshot](https://github.com/mlange-42/beecs-ui/assets/44003176/a8897dbd-4608-4d74-88da-08e78ee68c1c)
+**Try it online:** https://peterpothmann.github.io/beecs-ui/
+
+![Colony tab](docs/screenshots/colony.png)
 
 ## Features
 
-* Model parametrization from JSON files.
-* Customizable parameter manipulation UI.
-* Customizable plots and other live visualizations.
+* Map of the hive and the flower patches, with the foraging of each day
+* Charts of the colony, and the factors that limit it on each day
+* Going back to any day of the run
+* Editing parameters, weather and flower patches, loading and saving parameter files
+* *How the model works*: one day of the run, process by process
 
-For a command line interface for the beecs model, see [beecs-cli](https://github.com/mlange-42/beecs-cli).
-
-## Web version
-
-A web version of the model UI can be used on https://peterpothmann.github.io/beecs-ui/.
-However, for best performance and configuration options we recommend local use. See below.
+![How the model works](docs/screenshots/explain.png)
 
 ## Installation
 
-Pre-compiled binaries for Linux, Windows and MacOS are available in the [Releases](https://github.com/peterpothmann/beecs-ui/releases).
+Install with [Go](https://go.dev):
 
-> To install the latest **development version** using [Go](https://go.dev), run:
-> 
-> ```
-> go install github.com/peterpothmann/beecs-ui@main
-> ```
+```
+go install github.com/peterpothmann/beecs-ui@main
+```
 
 ## Usage
 
-Simply run the executable via double click or with
-
 ```
-beecs-ui
+beecs-ui [options]
 ```
 
-To load a parameter file, use the `-p` option:
+| Option | Meaning |
+|--------|---------|
+| `-p, --parameters FILE` | parameter file |
+| `--seed N` | random seed, 0 draws one |
+| `--days N` | days to simulate before the page opens |
+| `--no-browser` | print the address of the page instead of opening it |
+
+Parameter files are beecs JSON files, see [examples](examples). Values not in the file keep the beecs defaults.
+The web version cannot read other files that a parameter file names.
+
+Keys: Space runs or pauses, Left and Right go through the days, Up and Down change the speed.
+
+## Development
 
 ```
-beecs-ui -p path/to/params.json
+go test ./...
+go generate ./internal/paramedit/   # parameter descriptions, after upgrading beecs
 ```
 
-To run with a custom layout, use the `-l` option:
-
-```
-beecs-ui -l path/to/layout.json
-```
+The page is plain HTML, CSS and JavaScript in [internal/web/static](internal/web/static), without a build step.
+[internal/web/wasm](internal/web/wasm) is the WebAssembly version for the web site.

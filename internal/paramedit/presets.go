@@ -98,6 +98,19 @@ func ApplyWeather(p *params.DefaultParams, preset *Preset) {
 	p.ForagingPeriod.Files = slices.Clone(preset.Files)
 }
 
+// Clone returns a deep copy of p, so that patches and weather files are not shared.
+func Clone(p params.CustomParams) params.CustomParams {
+	content, err := json.Marshal(p.Parameters)
+	if err != nil {
+		panic(err)
+	}
+	c := params.CustomParams{Custom: p.Custom}
+	if err := json.Unmarshal(content, &c.Parameters); err != nil {
+		panic(err)
+	}
+	return c
+}
+
 // Changed reports whether the field at path differs between a and b.
 func Changed(a, b *params.DefaultParams, path string) bool {
 	va, err := Get(a, path)
