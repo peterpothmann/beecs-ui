@@ -1,14 +1,4 @@
 {
-    "Parameters": [
-        {
-            "Text": "Initialize",
-            "Parameters": [
-                {"Template": "params.InitialPopulation.Count"},
-                {"Template": "params.InitialStores.Honey"},
-                {"Template": "params.Stores.DecentHoneyPerWorker"}
-            ]
-        }
-    ],
     "Rows": [
         {
             "Height": 260,

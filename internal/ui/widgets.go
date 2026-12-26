@@ -2,24 +2,28 @@ package ui
 
 import (
 	"image/color"
-	"log"
 	"math"
-	"strconv"
 	"strings"
 
+	eimage "github.com/ebitenui/ebitenui/image"
 	"github.com/ebitenui/ebitenui/widget"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/peterpothmann/beecs-ui/internal/config"
-	"github.com/peterpothmann/beecs-ui/internal/paramedit"
 	"gonum.org/v1/plot/vg"
 	"gonum.org/v1/plot/vg/vgimg"
 )
 
+var (
+	colorChanged = color.RGBA{190, 90, 0, 255}
+	colorError   = color.RGBA{190, 0, 0, 255}
+)
+
 func (ui *UI) defaultButtonImage() *widget.ButtonImage {
 	return &widget.ButtonImage{
-		Idle:    ui.sprites.Background,
-		Hover:   ui.sprites.BackgroundHover,
-		Pressed: ui.sprites.BackgroundPressed,
+		Idle:     ui.sprites.Background,
+		Hover:    ui.sprites.BackgroundHover,
+		Pressed:  ui.sprites.BackgroundPressed,
+		Disabled: ui.sprites.BackgroundPressed,
 	}
 }
 
@@ -44,14 +48,20 @@ func gridLayout(hStretch []bool, vStretch []bool, space int, pad int) widget.Con
 	)
 }
 
+// button creates a button. Focused buttons do not react to Space and Enter, which are shortcuts.
 func (ui *UI) button(text string, handler func(args *widget.ButtonClickedEventArgs)) *widget.Button {
 	return widget.NewButton(
 		widget.ButtonOpts.Image(ui.defaultButtonImage()),
 		widget.ButtonOpts.Text(text, ui.fonts.Default, &widget.ButtonTextColor{
-			Idle: ui.sprites.TextColor,
+			Idle:     ui.sprites.TextColor,
+			Disabled: color.RGBA{150, 150, 150, 255},
 		}),
 		widget.ButtonOpts.TextPadding(widget.NewInsetsSimple(5)),
 		widget.ButtonOpts.ClickedHandler(handler),
+		widget.ButtonOpts.DisableDefaultKeys(),
+		widget.ButtonOpts.WidgetOpts(widget.WidgetOpts.LayoutData(widget.RowLayoutData{
+			Position: widget.RowLayoutPositionCenter,
+		})),
 	)
 }
 
@@ -64,6 +74,93 @@ func (ui *UI) label(text string, hPos widget.TextPosition) *widget.Text {
 				Position: widget.RowLayoutPositionCenter,
 			}),
 		),
+	)
+}
+
+// wrappedLabel creates a label that wraps at maxWidth pixels.
+func (ui *UI) wrappedLabel(text string, maxWidth float64) *widget.Text {
+	return widget.NewText(
+		widget.TextOpts.Text(text, ui.fonts.Default, ui.sprites.TextColor),
+		widget.TextOpts.MaxWidth(maxWidth),
+		widget.TextOpts.WidgetOpts(
+			widget.WidgetOpts.LayoutData(widget.RowLayoutData{Stretch: true}),
+		),
+	)
+}
+
+// toolTip creates a tooltip with the text wrapped to about 60 characters per line.
+func (ui *UI) toolTip(text string) *widget.ToolTip {
+	return widget.NewTextToolTip(wrapText(text, 60), ui.fonts.Default, ui.sprites.TextColor,
+		eimage.NewNineSliceColor(color.RGBA{255, 250, 225, 255}))
+}
+
+// wrapText breaks text into lines of at most width characters.
+func wrapText(text string, width int) string {
+	var b strings.Builder
+	n := 0
+	for i, w := range strings.Fields(text) {
+		if i > 0 {
+			if n+1+len(w) > width {
+				b.WriteByte('\n')
+				n = 0
+			} else {
+				b.WriteByte(' ')
+				n++
+			}
+		}
+		b.WriteString(w)
+		n += len(w)
+	}
+	return b.String()
+}
+
+func (ui *UI) textInput(width int, handler func(text string)) *widget.TextInput {
+	return widget.NewTextInput(
+		widget.TextInputOpts.WidgetOpts(
+			widget.WidgetOpts.MinSize(width, 10),
+			widget.WidgetOpts.LayoutData(widget.RowLayoutData{Position: widget.RowLayoutPositionCenter}),
+		),
+		widget.TextInputOpts.Image(&widget.TextInputImage{
+			Idle:     eimage.NewNineSliceColor(color.RGBA{232, 232, 232, 255}),
+			Disabled: eimage.NewNineSliceColor(color.RGBA{220, 220, 220, 255}),
+		}),
+		widget.TextInputOpts.Face(ui.fonts.Default),
+		widget.TextInputOpts.Color(&widget.TextInputColor{
+			Idle:          ui.sprites.TextColor,
+			Disabled:      color.RGBA{120, 120, 120, 255},
+			Caret:         ui.sprites.TextColor,
+			DisabledCaret: color.RGBA{120, 120, 120, 255},
+		}),
+		widget.TextInputOpts.Padding(widget.Insets{Left: 4, Right: 4, Top: 2, Bottom: 2}),
+		widget.TextInputOpts.CaretOpts(widget.CaretOpts.Size(ui.fonts.Default, 2)),
+		widget.TextInputOpts.ChangedHandler(func(args *widget.TextInputChangedEventArgs) {
+			handler(args.InputText)
+		}),
+	)
+}
+
+func (ui *UI) checkbox(handler func(checked bool)) *widget.Checkbox {
+	unchecked := ebiten.NewImage(12, 12)
+	unchecked.Fill(color.Transparent)
+	checked := ebiten.NewImage(12, 12)
+	checked.Fill(ui.sprites.TextColor)
+
+	return widget.NewCheckbox(
+		widget.CheckboxOpts.ButtonOpts(
+			widget.ButtonOpts.WidgetOpts(
+				widget.WidgetOpts.LayoutData(widget.RowLayoutData{Position: widget.RowLayoutPositionCenter}),
+				widget.WidgetOpts.MinSize(22, 22),
+			),
+			widget.ButtonOpts.Image(ui.defaultButtonImage()),
+			widget.ButtonOpts.DisableDefaultKeys(),
+		),
+		widget.CheckboxOpts.Image(&widget.CheckboxGraphicImage{
+			Unchecked: &widget.GraphicImage{Idle: unchecked},
+			Checked:   &widget.GraphicImage{Idle: checked},
+		}),
+		widget.CheckboxOpts.StateChangedHandler(func(args *widget.CheckboxChangedEventArgs) {
+			handler(args.State == widget.WidgetChecked)
+		}),
 	)
 }
 
@@ -99,162 +196,6 @@ func (ui *UI) slider(min, max, value int, width int, stretchRow bool, handler fu
 	slider.Current = value
 
 	return slider
-}
-
-// paramValue returns the pending value of a parameter. Layout errors are fatal at startup.
-func (ui *UI) paramValue(parameter string) any {
-	v, err := paramedit.Get(&ui.pending.Parameters, parameter)
-	if err != nil {
-		log.Fatal(err)
-	}
-	return v
-}
-
-// setParam sets a pending value, applied by the next restart.
-func (ui *UI) setParam(parameter string, value any) {
-	if err := paramedit.Set(&ui.pending.Parameters, parameter, value); err != nil {
-		ui.message = err.Error()
-	}
-}
-
-// changedMark returns "*" if the pending value differs from the running model.
-func (ui *UI) changedMark(parameter string) string {
-	running, err := paramedit.Get(&ui.session.Runs()[0].Params.Parameters, parameter)
-	if err != nil || running == ui.paramValue(parameter) {
-		return ""
-	}
-	return " *"
-}
-
-func (ui *UI) parameterSliderF(parameter string, units string, conf *config.SliderFloat) *widget.Container {
-	root, labels, sliders := ui.parameterContainers()
-
-	label := ui.label(strings.Replace(parameter, "params.", "", 1), widget.TextPositionStart)
-	valueLabel := ui.label("100", widget.TextPositionEnd)
-
-	vv, ok := ui.paramValue(parameter).(float64)
-	if !ok {
-		log.Fatalf("parameter %s is not a float", parameter)
-	}
-	prec := max(-1, int(math.Ceil(-math.Log10(conf.Precision))))
-	valueLabel.Label = strconv.FormatFloat(vv, 'f', -1, 64) + units
-	slider := ui.slider(int(conf.Min/conf.Precision), int(conf.Max/conf.Precision), int(vv/conf.Precision), 0, true, func(args *widget.SliderChangedEventArgs) {
-		v := float64(args.Current) * conf.Precision
-		ui.setParam(parameter, v)
-		valueLabel.Label = strconv.FormatFloat(v, 'f', prec, 64) + units + ui.changedMark(parameter)
-	})
-
-	labels.AddChild(label)
-	labels.AddChild(valueLabel)
-	sliders.AddChild(slider)
-	return root
-}
-
-func (ui *UI) parameterSliderI(parameter string, units string, conf *config.SliderInt) *widget.Container {
-	root, labels, sliders := ui.parameterContainers()
-
-	label := ui.label(strings.Replace(parameter, "params.", "", 1), widget.TextPositionStart)
-	valueLabel := ui.label("100", widget.TextPositionEnd)
-
-	value, ok := ui.paramValue(parameter).(int)
-	if !ok {
-		log.Fatalf("parameter %s is not an integer", parameter)
-	}
-	valueLabel.Label = strconv.Itoa(value) + units
-	slider := ui.slider(conf.Min, conf.Max, value, 0, true, func(args *widget.SliderChangedEventArgs) {
-		ui.setParam(parameter, args.Current)
-		valueLabel.Label = strconv.Itoa(args.Current) + units + ui.changedMark(parameter)
-	})
-
-	labels.AddChild(label)
-	labels.AddChild(valueLabel)
-	sliders.AddChild(slider)
-	return root
-}
-
-func (ui *UI) parameterContainers() (root, labels, sliders *widget.Container) {
-	root = widget.NewContainer(
-		widget.ContainerOpts.BackgroundImage(ui.sprites.Background),
-		rowLayout(widget.DirectionVertical, 4, 4),
-		widget.ContainerOpts.WidgetOpts(
-			widget.WidgetOpts.LayoutData(widget.RowLayoutData{Stretch: true}),
-			widget.WidgetOpts.MinSize(200, 10),
-		),
-	)
-	labels = widget.NewContainer(
-		gridLayout([]bool{true, false}, []bool{true}, 4, 0),
-		widget.ContainerOpts.WidgetOpts(
-			widget.WidgetOpts.LayoutData(widget.RowLayoutData{Stretch: true}),
-			widget.WidgetOpts.MinSize(200, 10),
-		),
-	)
-	sliders = widget.NewContainer(
-		rowLayout(widget.DirectionVertical, 0, 4),
-		widget.ContainerOpts.WidgetOpts(
-			widget.WidgetOpts.LayoutData(widget.RowLayoutData{Stretch: true}),
-			widget.WidgetOpts.MinSize(200, 12),
-		),
-	)
-	root.AddChild(labels)
-	root.AddChild(sliders)
-	return root, labels, sliders
-}
-
-func (ui *UI) parameterToggle(parameter string) *widget.Container {
-	root := widget.NewContainer(
-		widget.ContainerOpts.BackgroundImage(ui.sprites.Background),
-		gridLayout([]bool{true, false}, []bool{true}, 4, 4),
-		widget.ContainerOpts.WidgetOpts(
-			widget.WidgetOpts.LayoutData(widget.RowLayoutData{
-				Stretch: true,
-			}),
-			widget.WidgetOpts.MinSize(200, 10),
-		),
-	)
-
-	label := ui.label(strings.Replace(parameter, "params.", "", 1), widget.TextPositionStart)
-
-	value, ok := ui.paramValue(parameter).(bool)
-	if !ok {
-		log.Fatalf("parameter %s is not a bool", parameter)
-	}
-
-	uncheckedImage := ebiten.NewImage(12, 12)
-	uncheckedImage.Fill(color.Transparent)
-
-	checkedImage := ebiten.NewImage(12, 12)
-	checkedImage.Fill(ui.sprites.TextColor)
-
-	toggle := widget.NewCheckbox(
-		widget.CheckboxOpts.ButtonOpts(
-			widget.ButtonOpts.WidgetOpts(
-				widget.WidgetOpts.LayoutData(widget.RowLayoutData{}),
-				widget.WidgetOpts.MinSize(20, 20),
-			),
-			widget.ButtonOpts.Image(ui.defaultButtonImage()),
-		),
-		widget.CheckboxOpts.Image(&widget.CheckboxGraphicImage{
-			Unchecked: &widget.GraphicImage{
-				Idle: uncheckedImage,
-			},
-			Checked: &widget.GraphicImage{
-				Idle: checkedImage,
-			},
-		}),
-		widget.CheckboxOpts.StateChangedHandler(func(args *widget.CheckboxChangedEventArgs) {
-			ui.setParam(parameter, args.State == widget.WidgetChecked)
-			label.Label = strings.Replace(parameter, "params.", "", 1) + ui.changedMark(parameter)
-		}),
-	)
-
-	if value {
-		toggle.SetState(widget.WidgetChecked)
-	}
-
-	root.AddChild(label)
-	root.AddChild(toggle)
-
-	return root
 }
 
 func (ui *UI) scrollPanel(width int) (*widget.Container, *widget.Container) {

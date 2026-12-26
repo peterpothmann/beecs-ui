@@ -59,9 +59,9 @@ type Patch struct {
 	DetectionProbability float64
 	EnergyEfficiency     float64
 
-	HandlingNectar, HandlingPollen float64 // handling time [s]
-	TripNectar, TripPollen         float64 // trip duration [s]
-	CostNectar, CostPollen         float64 // trip energy cost [kJ]
+	HandlingNectar, HandlingPollen   float64 // handling time [s]
+	TripNectar, TripPollen           float64 // trip duration [s]
+	CostNectar, CostPollen           float64 // trip energy cost [kJ]
 	MortalityNectar, MortalityPollen float64 // mortality per trip
 
 	NectarVisits, PollenVisits int

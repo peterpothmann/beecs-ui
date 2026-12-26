@@ -19,6 +19,7 @@ type Options struct {
 
 	Screenshot string // save a screenshot to this PNG file after ShotDays days and exit
 	ShotDays   int
+	Tab        string // tab shown at the start, e.g. "Parameters"
 }
 
 // Run opens the window and blocks until it is closed.
@@ -37,7 +38,7 @@ func Run(o Options) error {
 	}
 	session.StepDays(o.ShotDays)
 
-	u, err := ui.New(session, o.Layout)
+	u, err := ui.New(session, o.Layout, o.Tab)
 	if err != nil {
 		return err
 	}

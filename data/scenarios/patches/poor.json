@@ -1,0 +1,4 @@
+[
+    {"DistToColony": 1500, "ConstantPatch": {"Nectar": 5, "NectarConcentration": 1.5, "Pollen": 0.25, "DetectionProbability": 0.2}},
+    {"DistToColony": 500, "ConstantPatch": {"Nectar": 5, "NectarConcentration": 1.5, "Pollen": 0.25, "DetectionProbability": 0.2}}
+]

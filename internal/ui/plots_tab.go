@@ -5,7 +5,7 @@ import (
 	"github.com/peterpothmann/beecs-ui/internal/config"
 )
 
-func (ui *UI) createRightPanel(layout *config.Layout) *widget.Container {
+func (ui *UI) createPlots(layout *config.Layout) *widget.Container {
 	scroll, content := ui.scrollPanel(0)
 
 	root := widget.NewContainer(

@@ -26,6 +26,9 @@ func NewRun(p params.CustomParams, seed int) (r *Run, err error) {
 	if seed <= 0 {
 		return nil, fmt.Errorf("seed must be positive, got %d", seed)
 	}
+	if err := Validate(&p.Parameters); err != nil {
+		return nil, err
+	}
 	defer func() {
 		if rec := recover(); rec != nil {
 			r, err = nil, fmt.Errorf("model setup failed: %v", rec)

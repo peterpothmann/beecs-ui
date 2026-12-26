@@ -1,27 +1,4 @@
 {
-    "Parameters": [
-        {
-            "Text": "Initialize",
-            "Parameters": [
-                {"Template": "params.InitialPopulation.Count"},
-                {"Template": "params.Foragers.SquadronSize"}
-            ]
-        },
-        {
-            "Text": "HandlingTime",
-            "Parameters": [
-                {"Template": "params.HandlingTime.ConstantHandlingTime"},
-                {"Template": "params.HandlingTime.NectarGathering"},
-                {"Template": "params.HandlingTime.PollenGathering"}
-            ]
-        },
-        {
-            "Text": "Nursing",
-            "Parameters": [
-                {"Template": "params.Nursing.EggNursingLimit"}
-            ]
-        }
-    ],
     "Rows": [
         {
             "Height": 300,

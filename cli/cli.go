@@ -38,6 +38,7 @@ func rootCommand() *cobra.Command {
 	root.Flags().IntVar(&o.Speed, "speed", 4, "Speed index, 0 is the slowest")
 	root.Flags().StringVar(&o.Screenshot, "screenshot", "", "Save a screenshot to this PNG file and exit")
 	root.Flags().IntVar(&o.ShotDays, "shotdays", 0, "Days to simulate before the screenshot")
+	root.Flags().StringVar(&o.Tab, "tab", "", "Tab shown at the start, e.g. Parameters")
 
 	root.Flags().SortFlags = false
 
