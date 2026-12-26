@@ -7,8 +7,8 @@ import (
 	"io/fs"
 	"reflect"
 
-	"github.com/mlange-42/beecs-ui/internal/plot"
-	"github.com/mlange-42/beecs-ui/registry"
+	"github.com/peterpothmann/beecs-ui/internal/plot"
+	"github.com/peterpothmann/beecs-ui/registry"
 )
 
 func FromFile(f fs.FS, path string, templatesFS fs.FS, paramTemplates string, panelTemplates string) (*Layout, error) {

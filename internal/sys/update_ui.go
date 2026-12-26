@@ -4,8 +4,8 @@ import (
 	"fmt"
 
 	"github.com/mlange-42/ark/ecs"
-	"github.com/mlange-42/beecs-ui/internal/res"
-	"github.com/mlange-42/beecs-ui/internal/ui"
+	"github.com/peterpothmann/beecs-ui/internal/res"
+	"github.com/peterpothmann/beecs-ui/internal/ui"
 	"github.com/mlange-42/beecs/util"
 )
 

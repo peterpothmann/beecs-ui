@@ -12,8 +12,8 @@ import (
 	"github.com/ebitenui/ebitenui/widget"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/mlange-42/ark/ecs"
-	"github.com/mlange-42/beecs-ui/internal/config"
-	"github.com/mlange-42/beecs-ui/internal/res"
+	"github.com/peterpothmann/beecs-ui/internal/config"
+	"github.com/peterpothmann/beecs-ui/internal/res"
 )
 
 // UI resource.Represents the complete game UI.

@@ -1,4 +1,4 @@
-module github.com/mlange-42/beecs-ui
+module github.com/peterpothmann/beecs-ui
 
 go 1.25.0
 

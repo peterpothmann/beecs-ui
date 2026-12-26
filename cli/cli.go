@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	game "github.com/mlange-42/beecs-ui/internal"
+	game "github.com/peterpothmann/beecs-ui/internal"
 	"github.com/mlange-42/beecs/params"
 	"github.com/spf13/cobra"
 )

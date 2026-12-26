@@ -6,7 +6,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 	"github.com/mlange-42/ark/ecs"
-	"github.com/mlange-42/beecs-ui/internal/res"
+	"github.com/peterpothmann/beecs-ui/internal/res"
 )
 
 // GameControls system.
